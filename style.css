@@ -302,6 +302,14 @@ pre code {
 }
 .install-card .prompt { margin-right: 8px; color: #d6bca4; font-family: var(--font-mono); }
 .install-card code { background: transparent; border: 0; padding: 0; }
+.install-note {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+  margin: 10px 0 0;
+  color: rgba(255,255,255,.68);
+  font-size: 12.8px;
+}
 .copy-button {
   border: 0;
   border-radius: 9px;
