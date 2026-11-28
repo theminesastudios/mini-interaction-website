@@ -1,0 +1,442 @@
+import { useCallback, useMemo, useState } from "react";
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  ReactFlowProvider,
+  addEdge,
+  useEdgesState,
+  useNodesState,
+  useReactFlow,
+  type Connection,
+  type Edge,
+  type Node,
+  Position,
+  Handle,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import {
+  ArrowLeft,
+  Braces,
+  ClipboardCopy,
+  Database,
+  Download,
+  GitBranch,
+  Globe,
+  MessageSquareReply,
+  MousePointerClick,
+  Plus,
+  RotateCcw,
+  Save,
+  Search,
+  Slash,
+  Trash2,
+  Variable,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+const STORAGE_KEY = "mini-interactions-flow-v2";
+
+type FieldType = "text" | "textarea" | "select";
+type Field = { key: string; label: string; type: FieldType; placeholder?: string; options?: { value: string; label: string }[]; help?: string };
+type Definition = { group: string; category: string; title: string; description: string; inputs: string[]; outputs: string[]; fields: Field[]; defaults: Record<string, string> };
+
+const definitions: Record<string, Definition> = {
+  "slash-command": {
+    group: "Triggers", category: "trigger", title: "Slash Command", description: "Starts when a slash command is used.", inputs: [], outputs: ["next"],
+    fields: [
+      { key: "name", label: "Command name", type: "text", placeholder: "hello" },
+      { key: "description", label: "Description", type: "text", placeholder: "Say hello" },
+    ],
+    defaults: { name: "hello", description: "Say hello" },
+  },
+  button: {
+    group: "Triggers", category: "trigger", title: "Button", description: "Starts when a message button is pressed.", inputs: [], outputs: ["next"],
+    fields: [{ key: "customId", label: "Custom ID", type: "text", placeholder: "confirm" }], defaults: { customId: "confirm" },
+  },
+  condition: {
+    group: "Logic", category: "logic", title: "Condition", description: "Routes execution using a boolean expression.", inputs: ["input"], outputs: ["true", "false"],
+    fields: [{ key: "expression", label: "Expression", type: "textarea", placeholder: "{{ interaction.user.bot }} === false", help: "Stored as configuration and emitted as a generated-code branch." }],
+    defaults: { expression: "{{ interaction.user.bot }} === false" },
+  },
+  reply: {
+    group: "Discord", category: "discord", title: "Reply", description: "Responds to the current interaction.", inputs: ["input"], outputs: [],
+    fields: [
+      { key: "content", label: "Message", type: "textarea", placeholder: "Hello!" },
+      { key: "visibility", label: "Visibility", type: "select", options: [{ value: "public", label: "Public" }, { value: "ephemeral", label: "Ephemeral" }] },
+    ],
+    defaults: { content: "Hello from Mini Interactions!", visibility: "public" },
+  },
+  "http-request": {
+    group: "Actions", category: "logic", title: "HTTP Request", description: "Calls an external HTTP endpoint.", inputs: ["input"], outputs: ["next"],
+    fields: [
+      { key: "url", label: "URL", type: "text", placeholder: "https://api.example.com" },
+      { key: "method", label: "Method", type: "select", options: ["GET", "POST", "PUT", "PATCH", "DELETE"].map((value) => ({ value, label: value })) },
+    ],
+    defaults: { url: "https://api.example.com", method: "GET" },
+  },
+  "set-variable": {
+    group: "Data", category: "data", title: "Set Variable", description: "Stores a value for later nodes.", inputs: ["input"], outputs: ["next"],
+    fields: [
+      { key: "name", label: "Variable name", type: "text", placeholder: "username" },
+      { key: "value", label: "Value", type: "text", placeholder: "{{ interaction.user.username }}" },
+    ],
+    defaults: { name: "username", value: "{{ interaction.user.username }}" },
+  },
+  "database-get": {
+    group: "Data", category: "data", title: "Database Get", description: "Reads a value from the configured database.", inputs: ["input"], outputs: ["next"],
+    fields: [{ key: "key", label: "Key", type: "text", placeholder: "user:{{ interaction.user.id }}" }], defaults: { key: "user:{{ interaction.user.id }}" },
+  },
+};
+
+const icons: Record<string, typeof Slash> = {
+  "slash-command": Slash,
+  button: MousePointerClick,
+  condition: GitBranch,
+  reply: MessageSquareReply,
+  "http-request": Globe,
+  "set-variable": Variable,
+  "database-get": Database,
+};
+
+function createInitial() {
+  return {
+    name: "Hello command",
+    nodes: [
+      nodeFromDefinition("node-1", "slash-command", { x: 80, y: 130 }),
+      nodeFromDefinition("node-2", "reply", { x: 440, y: 130 }),
+    ],
+    edges: [{ id: "edge-1", source: "node-1", sourceHandle: "next", target: "node-2", targetHandle: "input", animated: true, type: "smoothstep" }] as Edge[],
+  };
+}
+
+function nodeFromDefinition(id: string, type: string, position: { x: number; y: number }): Node {
+  const definition = definitions[type];
+  return {
+    id,
+    type: "builder",
+    position,
+    data: { nodeType: type, title: definition.title, description: definition.description, category: definition.category, config: { ...definition.defaults } },
+  };
+}
+
+function loadStored() {
+  const fresh = createInitial();
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return fresh;
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) return fresh;
+    return { name: parsed.name || fresh.name, nodes: parsed.nodes, edges: parsed.edges };
+  } catch {
+    return fresh;
+  }
+}
+
+function BuilderNodeView({ data, selected }: any) {
+  const definition = definitions[data.nodeType];
+  const Icon = icons[data.nodeType] ?? Braces;
+  const firstKey = definition.fields[0]?.key;
+  const preview = firstKey ? data.config?.[firstKey] : "";
+  return (
+    <div className={cn("builder-node", selected && "selected")}>
+      {definition.inputs.map((input) => <Handle key={input} id={input} type="target" position={Position.Left} />)}
+      <div className="builder-node-header">
+        <span className={cn("builder-node-icon", definition.category)}><Icon className="size-4" /></span>
+        <span className="min-w-0"><strong className="block truncate text-xs">{data.title}</strong><small className="text-[10px] uppercase tracking-wide text-muted-foreground">{definition.group}</small></span>
+      </div>
+      <div className="builder-node-body">
+        {data.description}
+        {preview && <div className="builder-node-preview">{String(preview)}</div>}
+      </div>
+      {definition.outputs.map((output, index) => (
+        <Handle key={output} id={output} type="source" position={Position.Right} style={{ top: definition.outputs.length === 1 ? "50%" : `${38 + index * 42}%` }} />
+      ))}
+    </div>
+  );
+}
+
+const nodeTypes = { builder: BuilderNodeView };
+
+function FlowEditor() {
+  const initial = useMemo(loadStored, []);
+  const [flowName, setFlowName] = useState(initial.name);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>(initial.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const { screenToFlowPosition } = useReactFlow();
+
+  const onConnect = useCallback((connection: Connection) => {
+    if (!connection.source || !connection.target || connection.source === connection.target) return;
+    setEdges((current) => addEdge({ ...connection, animated: true, type: "smoothstep" }, current.filter((edge) => !(edge.target === connection.target && edge.targetHandle === connection.targetHandle))));
+  }, []);
+
+  const addNode = useCallback((type: string, position?: { x: number; y: number }) => {
+    const id = `node-${crypto.randomUUID()}`;
+    setNodes((current) => {
+      const fallback = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+      const candidate = position ?? { x: fallback.x - 80 + (current.length % 3) * 250, y: fallback.y - 60 + Math.floor(current.length / 3) * 145 };
+      const node = nodeFromDefinition(id, type, candidate);
+      return [...current.map((item) => ({ ...item, selected: false })), { ...node, selected: true }];
+    });
+    toast.success(`${definitions[type].title} added`);
+  }, [screenToFlowPosition]);
+
+  const onDrop = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    const type = event.dataTransfer.getData("application/mini-interaction-node");
+    if (!type || !definitions[type]) return;
+    addNode(type, screenToFlowPosition({ x: event.clientX, y: event.clientY }));
+  }, [addNode, screenToFlowPosition]);
+
+  const selectedNode = nodes.find((node) => node.selected);
+  const selectedDefinition = selectedNode ? definitions[(selectedNode.data as any).nodeType] : null;
+
+  function updateSelected(key: string, value: string) {
+    if (!selectedNode) return;
+    setNodes((current) => current.map((node) => node.id === selectedNode.id ? { ...node, data: { ...node.data, config: { ...(node.data as any).config, [key]: value } } } : node));
+  }
+
+  function deleteSelected() {
+    if (!selectedNode) return;
+    setNodes((current) => current.filter((node) => node.id !== selectedNode.id));
+    setEdges((current) => current.filter((edge) => edge.source !== selectedNode.id && edge.target !== selectedNode.id));
+    toast.success("Node deleted");
+  }
+
+  function saveFlow() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: flowName, nodes, edges }));
+    toast.success("Flow saved locally");
+  }
+
+  function resetFlow() {
+    const fresh = createInitial();
+    setFlowName(fresh.name);
+    setNodes(fresh.nodes);
+    setEdges(fresh.edges);
+    localStorage.removeItem(STORAGE_KEY);
+    toast.success("Flow reset");
+  }
+
+  async function copyText(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(label);
+    } catch {
+      toast.error("Clipboard unavailable");
+    }
+  }
+
+  function exportFlow() {
+    const payload = JSON.stringify({ version: 2, name: flowName, nodes, edges }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${flowName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "mini-interaction-flow"}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    toast.success("Flow JSON downloaded");
+  }
+
+  const generated = useMemo(() => generateTypeScript(nodes, edges), [nodes, edges]);
+  const grouped = useMemo(() => {
+    const query = libraryQuery.trim().toLowerCase();
+    const result = new Map<string, [string, Definition][]>();
+    for (const entry of Object.entries(definitions)) {
+      const [, definition] = entry;
+      const haystack = `${definition.title} ${definition.description} ${definition.group}`.toLowerCase();
+      if (query && !haystack.includes(query)) continue;
+      result.set(definition.group, [...(result.get(definition.group) ?? []), entry]);
+    }
+    return [...result.entries()];
+  }, [libraryQuery]);
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
+      <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-border bg-sidebar px-4 py-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <Button asChild variant="ghost" size="icon" aria-label="Back to documentation"><a href="#overview"><ArrowLeft className="size-5" /></a></Button>
+          <span className="grid size-10 place-items-center rounded-xl bg-primary text-sm font-black text-primary-foreground">MI</span>
+          <div className="min-w-0">
+            <Input value={flowName} onChange={(event) => setFlowName(event.target.value)} className="h-8 w-52 border-transparent bg-transparent px-0 text-sm font-semibold shadow-none focus-visible:ring-1" />
+            <p className="text-xs text-muted-foreground">Visual HTTP interaction builder</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="border-primary/30 text-primary"><span className="mr-1 size-1.5 rounded-full bg-primary" /> Local prototype</Badge>
+          <Button variant="outline" size="sm" onClick={resetFlow}><RotateCcw /> Reset</Button>
+          <Button variant="outline" size="sm" onClick={saveFlow}><Save /> Save</Button>
+          <Button variant="outline" size="sm" onClick={exportFlow}><Download /> Export JSON</Button>
+          <Button size="sm" onClick={() => copyText(generated, "TypeScript copied")}><ClipboardCopy /> Copy TypeScript</Button>
+        </div>
+      </header>
+
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[280px_minmax(0,1fr)_320px]">
+        <aside className="hidden min-h-0 border-r border-border bg-sidebar lg:flex lg:flex-col">
+          <div className="p-4 pb-3">
+            <div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Library</span><Badge variant="secondary">{Object.keys(definitions).length}</Badge></div>
+            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search nodes" className="pl-9" /></div>
+          </div>
+          <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
+            {grouped.map(([group, items]) => (
+              <div key={group} className="mb-5">
+                <h2 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{group}</h2>
+                <div className="grid gap-2">
+                  {items.map(([type, definition]) => {
+                    const Icon = icons[type] ?? Braces;
+                    return (
+                      <button key={type} type="button" draggable onDragStart={(event) => event.dataTransfer.setData("application/mini-interaction-node", type)} onClick={() => addNode(type)} className="flex items-center gap-3 rounded-xl border border-transparent bg-transparent p-2.5 text-left transition hover:border-border hover:bg-primary/10">
+                        <span className={cn("builder-node-icon", definition.category)}><Icon className="size-4" /></span>
+                        <span className="min-w-0"><strong className="block text-xs">{definition.title}</strong><small className="block truncate text-[10px] text-muted-foreground">{definition.description}</small></span>
+                        <Plus className="ml-auto size-4 text-muted-foreground" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </ScrollArea>
+        </aside>
+
+        <main className="relative min-h-[420px] min-w-0">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onDrop={onDrop}
+            onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+            isValidConnection={(connection) => connection.source !== connection.target}
+            deleteKeyCode={["Backspace", "Delete"]}
+            fitView
+            proOptions={{ hideAttribution: false }}
+          >
+            <Background gap={22} size={1} color="rgba(244,239,232,.1)" />
+            <Controls />
+            <MiniMap pannable zoomable nodeColor="#a66a3d" maskColor="rgba(11,8,6,.72)" />
+          </ReactFlow>
+          <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-border bg-card/90 px-4 py-2 text-xs text-muted-foreground shadow-lg backdrop-blur">Drag nodes, connect outputs to inputs, then select a node to edit it. Delete removes selection.</div>
+        </main>
+
+        <aside className="hidden min-h-0 border-l border-border bg-sidebar lg:flex lg:flex-col">
+          <div className="p-4 pb-3">
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Properties</div>
+            <h2 className="text-base font-semibold">Inspector</h2>
+          </div>
+          <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
+            {selectedNode && selectedDefinition ? (
+              <div className="grid gap-4">
+                <Card className="border-primary/20 bg-primary/10 py-3">
+                  <CardContent className="flex items-center gap-3 px-3 py-0">
+                    <span className={cn("builder-node-icon", selectedDefinition.category)}>{(() => { const Icon = icons[(selectedNode.data as any).nodeType] ?? Braces; return <Icon className="size-4" />; })()}</span>
+                    <div><strong className="text-sm">{selectedDefinition.title}</strong><p className="text-xs text-muted-foreground">{selectedDefinition.description}</p></div>
+                  </CardContent>
+                </Card>
+                {selectedDefinition.fields.map((field) => {
+                  const value = String((selectedNode.data as any).config?.[field.key] ?? "");
+                  return (
+                    <div key={field.key} className="grid gap-2">
+                      <Label htmlFor={`field-${field.key}`}>{field.label}</Label>
+                      {field.type === "textarea" ? <Textarea id={`field-${field.key}`} value={value} placeholder={field.placeholder} onChange={(event) => updateSelected(field.key, event.target.value)} className="min-h-24" /> : field.type === "select" ? (
+                        <Select value={value} onValueChange={(next) => updateSelected(field.key, next)}>
+                          <SelectTrigger id={`field-${field.key}`}><SelectValue /></SelectTrigger>
+                          <SelectContent>{field.options?.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+                        </Select>
+                      ) : <Input id={`field-${field.key}`} value={value} placeholder={field.placeholder} onChange={(event) => updateSelected(field.key, event.target.value)} />}
+                      {field.help && <p className="text-xs leading-relaxed text-muted-foreground">{field.help}</p>}
+                    </div>
+                  );
+                })}
+                <Button variant="destructive" onClick={deleteSelected}><Trash2 /> Delete node</Button>
+              </div>
+            ) : (
+              <div className="grid place-items-center rounded-2xl border border-dashed border-border py-16 text-center">
+                <div><MousePointerClick className="mx-auto mb-4 size-8 text-primary" /><strong className="text-sm">Select a node</strong><p className="mt-1 px-6 text-xs text-muted-foreground">Its configuration will appear here.</p></div>
+              </div>
+            )}
+            <Separator className="my-5" />
+            <Card className="py-3">
+              <CardHeader className="px-3 py-0"><CardTitle className="text-sm">Generated command preview</CardTitle></CardHeader>
+              <CardContent className="px-3 pb-0"><pre className="max-h-64 w-[260px] max-w-full overflow-auto whitespace-pre rounded-lg bg-background p-3 text-[10px] leading-relaxed text-muted-foreground">{generated}</pre></CardContent>
+            </Card>
+          </ScrollArea>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function generateTypeScript(nodes: Node[], edges: Edge[]) {
+  const start = nodes.find((node) => (node.data as any).nodeType === "slash-command") ?? nodes.find((node) => (node.data as any).nodeType === "button");
+  if (!start) return "// Add a Slash Command or Button trigger to generate TypeScript.";
+  const command = (start.data as any).config ?? {};
+  const lines: string[] = [
+    'import { CommandBuilder, MessageFlags } from "@minesa-org/mini-interaction";',
+    'import type { SlashCommandHandler } from "@minesa-org/mini-interaction";',
+    "",
+    `export const ${camel(command.name || "generated")}Command = {`,
+    "  data: new CommandBuilder()",
+    `    .setName(${JSON.stringify(command.name || "generated")})`,
+    `    .setDescription(${JSON.stringify(command.description || "Generated command")}),`,
+    "",
+    "  handler: (async (interaction) => {",
+  ];
+  const visited = new Set<string>();
+  const emitChain = (nodeId: string | undefined, depth: number) => {
+    let current = nodes.find((node) => node.id === nodeId);
+    while (current && !visited.has(current.id)) {
+      visited.add(current.id);
+      const type = (current.data as any).nodeType;
+      const config = (current.data as any).config ?? {};
+      const pad = "    ".repeat(depth);
+      if (type === "reply") {
+        lines.push(`${pad}return interaction.reply({`);
+        lines.push(`${pad}  content: ${JSON.stringify(config.content || "Hello!")},`);
+        if (config.visibility === "ephemeral") lines.push(`${pad}  flags: MessageFlags.Ephemeral,`);
+        lines.push(`${pad}});`);
+        current = undefined;
+        continue;
+      }
+      if (type === "set-variable") lines.push(`${pad}const ${camel(config.name || "value")} = ${JSON.stringify(config.value || "")};`);
+      if (type === "database-get") lines.push(`${pad}const ${camel(config.key || "record").replace(/[^a-zA-Z0-9_$]/g, "") || "record"} = await database.get(${JSON.stringify(config.key || "key")});`)
+      if (type === "http-request") lines.push(`${pad}const response = await fetch(${JSON.stringify(config.url || "https://api.example.com")}, { method: ${JSON.stringify(config.method || "GET")} });`)
+      if (type === "condition") {
+        lines.push(`${pad}// Configure this generated branch before production use.`);
+        lines.push(`${pad}if (${expressionCode(config.expression || "true")}) {`);
+      }
+      const edge = edges.find((item) => item.source === current!.id && (item.sourceHandle === "next" || item.sourceHandle === "true" || !item.sourceHandle));
+      current = edge ? nodes.find((node) => node.id === edge.target) : undefined;
+    }
+  };
+  const first = edges.find((edge) => edge.source === start.id);
+  emitChain(first?.target, 1);
+  if (!lines.some((line) => line.includes("return interaction.reply"))) lines.push('    return interaction.reply({ content: "Configure this generated command." });');
+  lines.push("  }) satisfies SlashCommandHandler,", "};");
+  return lines.join("\n");
+}
+
+function expressionCode(value: string) {
+  return value.replace(/{{\s*(.*?)\s*}}/g, "$1") || "true";
+}
+
+function camel(value: string) {
+  const result = value.replace(/[^a-zA-Z0-9]+(.)/g, (_, char) => char.toUpperCase()).replace(/^[A-Z]/, (char) => char.toLowerCase());
+  return /^[a-zA-Z_$]/.test(result) ? result : "generated";
+}
+
+export default function BuilderPage() {
+  return <ReactFlowProvider><FlowEditor /></ReactFlowProvider>;
+}

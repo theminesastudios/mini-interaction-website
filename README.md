@@ -1,19 +1,33 @@
 # mini-interaction website
 
-Documentation and visual builder for [`@minesa-org/mini-interaction`](https://github.com/theminesastudios/mini-interaction).
+Documentation and visual builder for [`@minesa-org/mini-interaction`](https://github.com/theminesastudios/mini-interaction), centered on the production [`mini-app`](https://github.com/theminesastudios/mini-app) template.
+
+## Stack
+
+- React + TypeScript + Vite
+- shadcn/ui components and Tailwind CSS
+- React Flow for the interaction builder
+- Lucide icons
 
 ## Run locally
 
-This is a static site; no build step is required.
-
 ```bash
-python3 -m http.server 4173
+npm install
+npm run dev
 ```
 
-Open `http://localhost:4173/`.
+Open `http://localhost:4173/`. The visual builder is available at `http://localhost:4173/#/builder`.
+
+## Validate
+
+```bash
+npm run build
+```
 
 ## Contents
 
-- `index.html` — dark, app-style documentation centered on the [`mini-app`](https://github.com/theminesastudios/mini-app) setup path, plus routing, interaction helpers, builders, REST, OAuth, database, webhook events, utilities, and recipes.
-- `builder.html` — visual interaction flow builder.
-- `assets/` — icons and images.
+- `src/pages/DocsPage.tsx` — dark, app-style documentation shell with search, grouped navigation, mobile drawer, and scrollspy.
+- `src/pages/BuilderPage.tsx` — functional visual interaction builder with draggable nodes, connections, inspector editing, local persistence, JSON export, and generated TypeScript preview.
+- `src/data/docsSections.ts` — structured documentation content covering the mini-app setup path and mini-interaction API reference.
+- `src/components/ui/` — shadcn/ui component source.
+- `public/assets/` — icons and static assets.
