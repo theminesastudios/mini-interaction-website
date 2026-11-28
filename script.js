@@ -50,40 +50,6 @@ document.addEventListener("click", async (event) => {
   }
 });
 
-for (const tabs of document.querySelectorAll("[data-tabs]")) {
-  const buttons = Array.from(tabs.querySelectorAll("[data-tab]"));
-  const panels = Array.from(tabs.querySelectorAll(".tab-panel"));
-
-  function selectTab(button, focus = false) {
-    for (const item of buttons) {
-      const selected = item === button;
-      item.classList.toggle("active", selected);
-      item.setAttribute("aria-selected", String(selected));
-      item.tabIndex = selected ? 0 : -1;
-    }
-    for (const panel of panels) {
-      const selected = panel.id === `tab-${button.dataset.tab}`;
-      panel.classList.toggle("active", selected);
-      panel.hidden = !selected;
-    }
-    if (focus) button.focus();
-  }
-
-  buttons.forEach((button, index) => {
-    button.addEventListener("click", () => selectTab(button));
-    button.addEventListener("keydown", (event) => {
-      let nextIndex;
-      if (event.key === "ArrowRight") nextIndex = (index + 1) % buttons.length;
-      if (event.key === "ArrowLeft") nextIndex = (index - 1 + buttons.length) % buttons.length;
-      if (event.key === "Home") nextIndex = 0;
-      if (event.key === "End") nextIndex = buttons.length - 1;
-      if (nextIndex === undefined) return;
-      event.preventDefault();
-      selectTab(buttons[nextIndex], true);
-    });
-  });
-}
-
 function filterDocs(query) {
   const normalized = query.trim().toLowerCase();
   let visibleCount = 0;

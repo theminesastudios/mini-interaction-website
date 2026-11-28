@@ -154,7 +154,7 @@ vercel --prod</code></pre><p><code>vercel.json</code> already routes <code>/</co
           </article>
           <article>
             <b>5</b>
-            <div><h3>Connect Discord to the deployment</h3><p>In the Developer Portal, set <strong>General Information → Interactions Endpoint URL</strong> to <code>https://your-project.vercel.app/api/interactions</code>. Add <code>https://your-project.vercel.app/api/discord-oauth-callback</code> under <strong>OAuth2 → Redirects</strong>. Discord verifies the interaction URL with a signed ping.</p></div>
+            <div><h3>Connect Discord to the deployment</h3><p>In the Developer Portal, set <strong>General Information → Interactions Endpoint URL</strong> to <code>https://your-project.vercel.app/api/interactions</code>. Add <code>https://your-project.vercel.app/api/discord-oauth-callback</code> under <strong>OAuth2 → Redirects</strong>. For the included Linked Roles flow, set the <strong>Linked Roles Verification URL</strong> to <code>https://your-project.vercel.app/</code>; the Vercel rewrite serves the OAuth landing page there before the callback runs. Discord verifies the interaction URL with a signed ping.</p></div>
           </article>
           <article>
             <b>6</b>
@@ -277,7 +277,7 @@ export const accessoryButton = {
 };</code></pre>
 
         <h3>Add a modal handler</h3>
-        <p>Modal handlers can live in a <code>modals</code> directory or use a modal filename suffix. The template co-locates them in <code>src/components</code> with names such as <code>test_showcase_inputs_modal.modal.ts</code>:</p>
+        <p>The template scans only <code>src/components</code>, so modal handlers must be inside that tree. They can use a modal filename suffix or live in a nested <code>src/components/modals</code> directory; a sibling <code>src/modals</code> directory is outside this configuration's discovery scope. The template co-locates them in <code>src/components</code> with names such as <code>test_showcase_inputs_modal.modal.ts</code>:</p>
         <pre><code>// src/components/test_showcase_inputs_modal.modal.ts
 import type { ModalHandler } from "@minesa-org/mini-interaction";
 
