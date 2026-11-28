@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Complete documentation for @minesa-org/mini-interaction: setup, routing, commands, components, OAuth, database, REST helpers, webhook events, and deployment examples." />
-  <meta name="theme-color" content="#f6f1ec" />
+  <meta name="description" content="Complete mini-interaction documentation: set up the mini-app template on Discord and Vercel, then use routing, components, OAuth, database, REST helpers, webhook events, and utilities." />
+  <meta name="theme-color" content="#090909" />
   <meta name="application-name" content="mini-interaction docs" />
   <link rel="canonical" href="https://theminesastudios.github.io/mini-interaction-website/" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="./assets/favicon.ico" sizes="any" />
   <meta property="og:title" content="mini-interaction Documentation" />
-  <meta property="og:description" content="Build verified Discord HTTP interactions with type-safe routers, builders, OAuth, storage, and edge helpers." />
+  <meta property="og:description" content="Set up a Discord HTTP app with the mini-app template and learn the mini-interaction API." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://theminesastudios.github.io/mini-interaction-website/assets/cover.webp" />
-  <title>mini-interaction Docs — Discord interactions without boilerplate</title>
+  <title>mini-interaction Docs — set up Discord apps with mini-app</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -38,8 +38,8 @@
         <div class="nav-group">
           <span>Start</span>
           <a href="#overview">Overview</a>
-          <a href="#discord-setup">Set up a Discord app</a>
-          <a href="#quickstart">Quick start</a>
+          <a href="#discord-setup">Set up with mini-app</a>
+          <a href="#quickstart">Template quick start</a>
           <a href="#deployment">Deployment</a>
         </div>
         <div class="nav-group">
@@ -74,7 +74,8 @@
       </nav>
 
       <div class="sidebar-footer">
-        <a href="https://github.com/theminesastudios/mini-interaction" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/theminesastudios/mini-interaction" target="_blank" rel="noreferrer">Library</a>
+        <a href="https://github.com/theminesastudios/mini-app" target="_blank" rel="noreferrer">mini-app template</a>
         <a href="https://www.npmjs.com/package/@minesa-org/mini-interaction" target="_blank" rel="noreferrer">npm</a>
         <a href="./builder.html">Visual builder</a>
       </div>
@@ -88,305 +89,319 @@
 
     <main class="content" id="content">
       <section class="hero doc-section" id="overview" data-title="Overview">
-        <div class="eyebrow">v0.14.0 · TypeScript · Edge-ready</div>
-        <h1>Build Discord apps with verified HTTP interactions.</h1>
-        <p class="lead"><code>@minesa-org/mini-interaction</code> is a modular framework for Discord applications that receive interactions over HTTP instead of maintaining a gateway connection. It combines signature verification, interaction routing, response helpers, fluent builders, OAuth, storage, and Discord API v10 REST utilities.</p>
+        <div class="eyebrow">mini-app template · TypeScript · Vercel-ready</div>
+        <h1>Ship a Discord HTTP app without wiring boilerplate.</h1>
+        <p class="lead"><code>@minesa-org/mini-interaction</code> verifies Discord interaction signatures, auto-discovers handlers, and gives you typed command, component, modal, OAuth, database, and REST utilities. <code>mini-app</code> is the reference implementation: clone it, configure Discord, deploy it, then add files.</p>
         <div class="hero-actions">
-          <a class="button primary" href="#discord-setup">Create your Discord app</a>
-          <a class="button secondary" href="#quickstart">Read the quick start</a>
+          <a class="button primary" href="#discord-setup">Set up with mini-app</a>
+          <a class="button secondary" href="#quickstart">Explore the template</a>
         </div>
         <div class="install-card">
           <div>
             <span class="prompt">$</span>
-            <code id="install-command">npm install github:theminesastudios/mini-interaction</code>
+            <code id="install-command">git clone https://github.com/theminesastudios/mini-app.git</code>
           </div>
-          <button class="copy-button" data-copy="npm install github:theminesastudios/mini-interaction">Copy</button>
+          <button class="copy-button" data-copy="git clone https://github.com/theminesastudios/mini-app.git">Copy</button>
         </div>
-        <p class="install-note">This wiki tracks <code>main</code> at v0.14.0. Until that release is published, install it from GitHub as shown; <code>npm install @minesa-org/mini-interaction</code> currently installs v0.9.0, which does not include every API documented here.</p>
+        <p class="install-note"><code>mini-app</code> uses the published npm release of <code>@minesa-org/mini-interaction</code>. The API reference below tracks the library repository; check the package version in your app before using unreleased APIs.</p>
         <div class="feature-grid">
-          <article><strong>Serverless-native</strong><span>Run on Vercel, Cloudflare Workers, Node, or any Fetch-compatible host.</span></article>
-          <article><strong>Type-safe</strong><span>Typed interaction wrappers, Discord API payloads, and fluent builders.</span></article>
-          <article><strong>Routing built in</strong><span>Slash commands, context menus, components, modals, autocomplete, middleware.</span></article>
-          <article><strong>Full platform toolkit</strong><span>OAuth2, Linked Roles, messages, lobbies, game stats, and webhook events.</span></article>
+          <article><strong>Auto-discovery</strong><span>Drop command, component, and modal files into convention directories. No manual router registration.</span></article>
+          <article><strong>Production path</strong><span>Vercel endpoints, command registration, environment layout, and OAuth callback are already wired.</span></article>
+          <article><strong>Components V2</strong><span>The <code>/test</code> command showcases containers, sections, selects, uploads, radio buttons, and checkboxes.</span></article>
+          <article><strong>Linked Roles</strong><span>OAuth consent, token storage, and role-connection metadata updates are included end to end.</span></article>
         </div>
       </section>
 
-      <section class="doc-section" id="discord-setup" data-title="Set up a Discord app">
+      <section class="doc-section" id="discord-setup" data-title="Set up with mini-app">
         <div class="section-heading">
           <span class="section-kicker">Start</span>
-          <h2>Set up mini-interaction on a Discord app</h2>
-          <p>This is the required path from an empty Discord application to a verified interaction endpoint.</p>
+          <h2>Set up mini-interaction through mini-app</h2>
+          <p>This is the canonical path from an empty Discord application to a working deployment, using <a href="https://github.com/theminesastudios/mini-app" target="_blank" rel="noreferrer">theminesastudios/mini-app</a> directly.</p>
         </div>
 
         <div class="steps">
           <article>
             <b>1</b>
-            <div><h3>Create the application</h3><p>Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord Developer Portal</a>, choose <strong>New Application</strong>, then copy the <strong>Application ID</strong> and <strong>Public Key</strong> from General Information.</p></div>
+            <div><h3>Create the Discord application</h3><p>Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord Developer Portal</a>, choose <strong>New Application</strong>, then copy the <strong>Application ID</strong> and <strong>Public Key</strong> from General Information. Open <strong>Bot</strong>, create the bot user, and copy the bot token.</p></div>
           </article>
           <article>
             <b>2</b>
-            <div><h3>Create a bot user</h3><p>Open <strong>Bot</strong>, add a bot if needed, and copy the bot token. The token is used for command registration and REST API calls; never expose it in browser code.</p></div>
+            <div><h3>Clone and install the template</h3><pre><code>git clone https://github.com/theminesastudios/mini-app.git
+cd mini-app
+npm install
+cp env.example .env</code></pre><p>The template already contains the interaction endpoint, OAuth pages, command registration script, example commands, component handlers, modal handlers, and Vercel configuration.</p></div>
           </article>
           <article>
             <b>3</b>
-            <div><h3>Configure environment variables</h3><pre><code>DISCORD_APPLICATION_ID=123456789012345678
+            <div><h3>Fill in the environment</h3><pre><code>DISCORD_APPLICATION_ID=123456789012345678
 DISCORD_PUBLIC_KEY=your_public_key
 DISCORD_BOT_TOKEN=your_bot_token
-# Optional: register guild commands during development
-DISCORD_GUILD_ID=your_test_guild_id</code></pre></div>
+
+# Required for the included Linked Roles flow
+DISCORD_CLIENT_SECRET=your_oauth_client_secret
+DISCORD_REDIRECT_URI=https://your-project.vercel.app/api/discord-oauth-callback
+MONGODB_URI=your_mongodb_connection_string
+
+# Recommended while developing: instant guild command updates
+DISCORD_GUILD_ID=your_test_guild_id</code></pre><p><code>.env</code> is local only. Add the same values in Vercel Project Settings → Environment Variables for production.</p></div>
           </article>
           <article>
             <b>4</b>
-            <div><h3>Expose one HTTPS endpoint</h3><p>Discord sends every interaction as a signed HTTP <code>POST</code>. Deploy your endpoint first, then paste its URL into <strong>General Information → Interactions Endpoint URL</strong>. Discord verifies the URL with a signed ping.</p></div>
+            <div><h3>Deploy to Vercel</h3><p>Import the repository into Vercel, or use the CLI:</p><pre><code>npm install -g vercel
+vercel login
+vercel link
+vercel --prod</code></pre><p><code>vercel.json</code> already routes <code>/</code> to the OAuth landing page and includes the source files required by each serverless function.</p></div>
           </article>
           <article>
             <b>5</b>
-            <div><h3>Register commands</h3><p>Use <code>MiniInteraction.registerCommands()</code>, or the Discord REST API directly. Guild commands update quickly and are ideal for development; global commands can take longer to propagate.</p></div>
+            <div><h3>Connect Discord to the deployment</h3><p>In the Developer Portal, set <strong>General Information → Interactions Endpoint URL</strong> to <code>https://your-project.vercel.app/api/interactions</code>. Add <code>https://your-project.vercel.app/api/discord-oauth-callback</code> under <strong>OAuth2 → Redirects</strong>. Discord verifies the interaction URL with a signed ping.</p></div>
           </article>
           <article>
             <b>6</b>
-            <div><h3>Invite and test</h3><p>Invite the application with the <code>applications.commands</code> scope, run a slash command in Discord, and inspect your endpoint logs if the interaction does not arrive.</p></div>
+            <div><h3>Register commands, invite, and test</h3><pre><code>npm run register</code></pre><p>Invite the application with the <code>applications.commands</code> scope, then run <code>/echo</code>, <code>/slow</code>, and <code>/test</code>. Use a guild id while developing because guild commands update almost immediately; global commands can take much longer.</p></div>
           </article>
         </div>
 
         <div class="callout important">
-          <strong>Discord requires a response within about 3 seconds.</strong>
-          <p>Return an initial response immediately. For slow work, call <code>ctx.deferReply()</code> and finish with <code>ctx.editReply()</code> or <code>ctx.followUp()</code>.</p>
+          <strong>Discord expects the first interaction response within about 3 seconds.</strong>
+          <p>The included <code>/slow</code> command shows the correct pattern: call <code>interaction.deferReply()</code>, finish the work, then edit the original response.</p>
         </div>
       </section>
 
-      <section class="doc-section" id="quickstart" data-title="Quick start">
+      <section class="doc-section" id="quickstart" data-title="Template quick start">
         <div class="section-heading">
           <span class="section-kicker">Start</span>
-          <h2>Quick start</h2>
-          <p>The smallest useful application verifies a request, routes it, and returns a response.</p>
+          <h2>Understand the mini-app template</h2>
+          <p>The template is deliberately small: one adapter instance, convention directories, and three Vercel endpoints.</p>
         </div>
 
-        <h3>1. Define handlers</h3>
-        <pre><code>import { InteractionRouter, MessageFlags } from "@minesa-org/mini-interaction";
+        <h3>Project map</h3>
+        <pre><code>mini-app/
+├─ api/
+│  ├─ interactions.ts             # Discord interaction endpoint
+│  ├─ index.ts                    # Linked Roles landing page
+│  └─ discord-oauth-callback.ts   # OAuth callback + metadata update
+├─ src/
+│  ├─ commands/
+│  │  ├─ echo.ts                  # typed string option resolver
+│  │  ├─ slow.ts                  # deferReply + editReply
+│  │  └─ test.ts                  # full Components V2 showcase
+│  ├─ components/
+│  │  ├─ test_accessory_button.ts
+│  │  ├─ test_mode_edit.ts
+│  │  ├─ test_showcase_inputs.button.ts
+│  │  └─ test_showcase_inputs_modal.modal.ts
+│  └─ utils/database.ts           # Linked Roles metadata helper
+├─ scripts/register.ts            # command + metadata registration
+├─ env.example
+└─ vercel.json</code></pre>
 
-export const router = new InteractionRouter();
+        <h3>The endpoint is only configuration</h3>
+        <pre><code>// api/interactions.ts
+import { MiniInteraction } from "@minesa-org/mini-interaction";
 
-router.onCommand("ping", async (interaction, ctx) =&gt; {
-  return ctx.reply({ content: "🏓 Pong!" });
+export const mini = new MiniInteraction({
+  commandsDirectory: "src/commands",
+  componentsDirectory: "src/components",
+  debug: true,
+  publicKey: process.env.DISCORD_PUBLIC_KEY?.trim(),
 });
 
-router.onComponent(/^approve:/, async (interaction, ctx) =&gt; {
-  const userId = interaction.data.custom_id.split(":")[1];
-  return ctx.reply({
-    content: `Approved &lt;@${userId}&gt;`,
-    flags: MessageFlags.Ephemeral,
-  });
-});
+export default mini.createNodeHandler();</code></pre>
+        <p>The real file also warms the module cache so the first button press does not pay dynamic-import latency. <code>createNodeHandler()</code> reads the raw body, verifies Discord's Ed25519 signature, answers pings, dispatches the matching module, serializes the initial response, and keeps deferred work alive on Vercel.</p>
 
-router.onError(async (error, interaction, ctx) =&gt; {
-  console.error(error);
-  return ctx.reply({
-    content: "Something went wrong.",
-    flags: MessageFlags.Ephemeral,
-  });
+        <h3>Add a slash command</h3>
+        <p>Create a file in <code>src/commands</code>. This is the template's real <code>/echo</code> command:</p>
+        <pre><code>// src/commands/echo.ts
+import { CommandBuilder } from "@minesa-org/mini-interaction";
+import type { SlashCommandHandler } from "@minesa-org/mini-interaction";
+
+export const echoCommand = {
+  data: new CommandBuilder()
+    .setName("echo")
+    .setDescription("Echoes your text back")
+    .addStringOption((option) =&gt;
+      option
+        .setName("text")
+        .setDescription("What should I say?")
+        .setRequired(true),
+    ),
+
+  handler: (async (interaction) =&gt; {
+    const text = interaction.options.getString("text", true);
+
+    return interaction.reply({
+      content: `🔊 ${text}`,
+    });
+  }) satisfies SlashCommandHandler,
+};</code></pre>
+        <p>A command module needs a <code>data</code> payload and a <code>handler</code> function. Export it as a named export or default export; the loader normalizes both. Run <code>npm run register</code> after adding or changing command data.</p>
+
+        <h3>Defer slow work</h3>
+        <pre><code>// src/commands/slow.ts
+import { CommandBuilder } from "@minesa-org/mini-interaction";
+import type { SlashCommandHandler } from "@minesa-org/mini-interaction";
+
+const sleep = (ms: number) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));
+
+export const slowCommand = {
+  data: new CommandBuilder()
+    .setName("slow")
+    .setDescription("Tests deferred interactions (takes ~4 seconds)"),
+
+  handler: (async (interaction) =&gt; {
+    await interaction.deferReply();
+
+    await sleep(4000);
+
+    return interaction.editReply({
+      content: "✅ Deferred interaction completed! Took ~4s.",
+    });
+  }) satisfies SlashCommandHandler,
+};</code></pre>
+        <p><code>deferReply()</code> commits the initial response immediately through the adapter. The follow-on edit is then treated as background work instead of blocking Discord's initial-response window.</p>
+
+        <h3>Add a component handler</h3>
+        <p>Files in <code>src/components</code> export a <code>customId</code> and <code>handler</code>. This real handler responds to the section accessory button rendered by <code>/test</code>:</p>
+        <pre><code>// src/components/test_accessory_button.ts
+import type { ComponentHandler } from "@minesa-org/mini-interaction";
+
+export const accessoryButton = {
+  customId: "test_accessory_button",
+
+  handler: (async (interaction) =&gt; {
+    return interaction.reply({
+      content: "✨ **Accessory button** — clicked from a Section accessory.",
+    });
+  }) satisfies ComponentHandler,
+};</code></pre>
+
+        <h3>Add a modal handler</h3>
+        <p>Modal handlers can live in a <code>modals</code> directory or use a modal filename suffix. The template co-locates them in <code>src/components</code> with names such as <code>test_showcase_inputs_modal.modal.ts</code>:</p>
+        <pre><code>// src/components/test_showcase_inputs_modal.modal.ts
+import type { ModalHandler } from "@minesa-org/mini-interaction";
+
+export const showcaseInputsModal = {
+  customId: "test_showcase_inputs_modal",
+
+  handler: (async (interaction) =&gt; {
+    const short = interaction.getTextFieldValue("sc_short");
+    const paragraph = interaction.getTextFieldValue("sc_paragraph");
+
+    return interaction.reply({
+      content: `**Short:** ${short ?? "—"}
+**Paragraph:** ${paragraph ?? "—"}`,
+    });
+  }) satisfies ModalHandler,
+};</code></pre>
+
+        <h3>Use Components V2</h3>
+        <p>The <code>/test</code> command builds a full showcase with <code>ContainerBuilder</code>, <code>SectionBuilder</code>, <code>TextDisplayBuilder</code>, <code>SeparatorBuilder</code>, buttons, select menus, and <code>MessageFlags.IsComponentsV2</code>. Inspect <a href="https://github.com/theminesastudios/mini-app/blob/main/src/commands/test.ts" target="_blank" rel="noreferrer"><code>src/commands/test.ts</code></a> for the complete working implementation.</p>
+        <pre><code>import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  MessageFlags,
+} from "@minesa-org/mini-interaction";
+import type { MessageActionRowComponent } from "@minesa-org/mini-interaction";
+
+return interaction.reply({
+  flags: MessageFlags.IsComponentsV2,
+  components: [
+    container,
+    new ActionRowBuilder&lt;MessageActionRowComponent&gt;().addComponents(
+      new ButtonBuilder()
+        .setStyle(ButtonStyle.Primary)
+        .setCustomId("test_showcase_inputs")
+        .setLabel("✏️ Inputs"),
+    ),
+  ],
 });</code></pre>
 
-        <h3>2. Verify and dispatch</h3>
-        <pre><code>import {
-  DiscordRestClient,
-  InteractionContext,
-  InteractionRouter,
-  verifyAndParseInteraction,
-} from "@minesa-org/mini-interaction";
-
-const rest = new DiscordRestClient({
-  applicationId: process.env.DISCORD_APPLICATION_ID!,
-  token: process.env.DISCORD_BOT_TOKEN!,
-});
-
-export async function POST(request: Request) {
-  const interaction = await verifyAndParseInteraction({
-    body: await request.text(),
-    signature: request.headers.get("x-signature-ed25519") ?? "",
-    timestamp: request.headers.get("x-signature-timestamp") ?? "",
-    publicKey: process.env.DISCORD_PUBLIC_KEY!,
-  }).catch(() => null);
-
-  if (!interaction) return new Response("invalid signature", { status: 401 });
-  if (interaction.type === 1) return Response.json({ type: 1 });
-
-  const ctx = new InteractionContext({ interaction, rest });
-  const response = await router.dispatch(interaction, ctx);
-  return Response.json(response ?? ctx.deferReply());
-}</code></pre>
-
-        <h3>3. Register a command</h3>
-        <pre><code>import { CommandBuilder } from "@minesa-org/mini-interaction";
-
-const ping = new CommandBuilder()
-  .setName("ping")
-  .setDescription("Check whether the app is online")
-  .setDMPermission(true)
-  .toJSON();
-
-await fetch(
-  `https://discord.com/api/v10/applications/${process.env.DISCORD_APPLICATION_ID}/commands`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(ping),
-  },
-);</code></pre>
-        <p><code>POST</code> adds or updates this command without deleting unrelated commands. Discord's <code>PUT</code> command endpoints replace the entire command list; use them only when the payload intentionally represents every command. If your project uses file-based command modules, <code>await mini.registerCommands()</code> serializes and bulk-uploads those modules for you. Set <code>guildId</code>/<code>DISCORD_GUILD_ID</code> while developing for faster guild-scoped updates.</p>
-
-        <div class="callout tip"><strong>Prefer the adapter when you use file-based modules.</strong><p><code>MiniInteraction</code> can load commands/components/modals from directories, create Node or Cloudflare handlers, and register loaded commands in one pass. See <a href="#miniinteraction">MiniInteraction</a>.</p></div>
+        <div class="callout tip"><strong>Auto-discovery rule.</strong><p>Commands are discovered from <code>commandsDirectory</code> by their <code>data</code> + <code>handler</code> shape. Components and modals are discovered from <code>componentsDirectory</code> by <code>customId</code> + <code>handler</code>; a file is treated as a modal when it is under <code>modals/</code>, ends in <code>.modal.ts</code>, or contains <code>_modal.</code>/<code>-modal.</code>.</p></div>
       </section>
 
       <section class="doc-section" id="deployment" data-title="Deployment">
-        <div class="section-heading"><span class="section-kicker">Start</span><h2>Deployment</h2><p>Mini-interaction is transport agnostic: any endpoint that can preserve the raw body and return JSON quickly can host it.</p></div>
+        <div class="section-heading"><span class="section-kicker">Start</span><h2>Deploy and operate mini-app</h2><p>The template's intended production path is Vercel. Its checked-in configuration already describes the functions and files each endpoint needs.</p></div>
 
-        <div class="tabs" data-tabs>
-          <div class="tab-list" role="tablist">
-            <button class="active" id="deployment-tab-vercel" data-tab="vercel" role="tab" aria-selected="true" aria-controls="tab-vercel">Vercel</button>
-            <button id="deployment-tab-cloudflare" data-tab="cloudflare" role="tab" aria-selected="false" aria-controls="tab-cloudflare" tabindex="-1">Cloudflare Workers</button>
-            <button id="deployment-tab-node" data-tab="node" role="tab" aria-selected="false" aria-controls="tab-node" tabindex="-1">Node</button>
-          </div>
-          <div class="tab-panel active" id="tab-vercel" role="tabpanel" aria-labelledby="deployment-tab-vercel">
-            <pre><code>// app/api/interactions/route.ts
-import { verifyAndParseInteraction, InteractionContext, DiscordRestClient } from "@minesa-org/mini-interaction";
-import { router } from "../../../router";
-
-const rest = new DiscordRestClient({
-  applicationId: process.env.DISCORD_APPLICATION_ID!,
-  token: process.env.DISCORD_BOT_TOKEN!,
-});
-
-export async function POST(req: Request) {
-  const interaction = await verifyAndParseInteraction({
-    body: await req.text(),
-    signature: req.headers.get("x-signature-ed25519") ?? "",
-    timestamp: req.headers.get("x-signature-timestamp") ?? "",
-    publicKey: process.env.DISCORD_PUBLIC_KEY!,
-  }).catch(() => null);
-  if (!interaction) return new Response("invalid signature", { status: 401 });
-  if (interaction.type === 1) return Response.json({ type: 1 });
-  const ctx = new InteractionContext({ interaction, rest });
-  return Response.json((await router.dispatch(interaction, ctx)) ?? ctx.deferReply());
-}</code></pre>
-          </div>
-          <div class="tab-panel" id="tab-cloudflare" role="tabpanel" aria-labelledby="deployment-tab-cloudflare" hidden>
-            <pre><code>import {
-  DiscordRestClient,
-  InteractionContext,
-  verifyAndParseInteraction,
-} from "@minesa-org/mini-interaction";
-import { router } from "./router";
-
-export default {
-  async fetch(request: Request, env: Record&lt;string, string&gt;) {
-    const interaction = await verifyAndParseInteraction({
-      body: await request.text(),
-      signature: request.headers.get("x-signature-ed25519") ?? "",
-      timestamp: request.headers.get("x-signature-timestamp") ?? "",
-      publicKey: env.DISCORD_PUBLIC_KEY,
-    }).catch(() => null);
-    if (!interaction) return new Response("invalid signature", { status: 401 });
-    if (interaction.type === 1) return Response.json({ type: 1 });
-
-    const rest = new DiscordRestClient({
-      applicationId: env.DISCORD_APPLICATION_ID,
-      token: env.DISCORD_BOT_TOKEN,
-    });
-    const ctx = new InteractionContext({ interaction, rest });
-    return Response.json((await router.dispatch(interaction, ctx)) ?? ctx.deferReply());
-  },
-};</code></pre>
-          </div>
-          <div class="tab-panel" id="tab-node" role="tabpanel" aria-labelledby="deployment-tab-node" hidden>
-            <pre><code>import http from "node:http";
-import {
-  DiscordRestClient,
-  InteractionContext,
-  verifyAndParseInteraction,
-} from "@minesa-org/mini-interaction";
-import { router } from "./router";
-
-const rest = new DiscordRestClient({
-  applicationId: process.env.DISCORD_APPLICATION_ID!,
-  token: process.env.DISCORD_BOT_TOKEN!,
-});
-
-http.createServer(async (req, res) =&gt; {
-  if (req.url !== "/interactions" || req.method !== "POST") {
-    res.writeHead(404);
-    res.end();
-    return;
-  }
-
-  const chunks = [];
-  let bodySize = 0;
-  let oversized = false;
-  try {
-    for await (const chunk of req) {
-      if (oversized) continue; // Drain the upload so the client receives HTTP 413, not a reset.
-      bodySize += chunk.length;
-      if (bodySize &gt; 1_000_000) {
-        oversized = true;
-        chunks.length = 0;
-        continue;
-      }
-      chunks.push(chunk);
+        <h3>Vercel configuration</h3>
+        <pre><code>{
+  "rewrites": [
+    { "source": "/", "destination": "/api/index" }
+  ],
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 10,
+      "includeFiles": "index.html"
+    },
+    "api/interactions.ts": {
+      "maxDuration": 10,
+      "includeFiles": "src/**"
+    },
+    "api/discord-oauth-callback.ts": {
+      "maxDuration": 10,
+      "includeFiles": "public/pages/**"
     }
-  } catch {
-    return; // The client disconnected; there is no socket left to answer.
-  }
+  },
+  "installCommand": "npm install"
+}</code></pre>
 
-  if (oversized) {
-    res.writeHead(413, { "Content-Type": "text/plain" });
-    res.end("request body too large");
-    return;
-  }
+        <h3>Registration script</h3>
+        <pre><code>// scripts/register.ts
+const mini = new MiniInteraction({
+  commandsDirectory: "src/commands",
+  componentsDirectory: "src/components",
+});
 
-  const interaction = await verifyAndParseInteraction({
-    body: Buffer.concat(chunks).toString("utf8"),
-    signature: req.headers["x-signature-ed25519"]?.toString() ?? "",
-    timestamp: req.headers["x-signature-timestamp"]?.toString() ?? "",
-    publicKey: process.env.DISCORD_PUBLIC_KEY!,
-  }).catch(() =&gt; null);
+await mini.registerCommands(botToken);
 
-  if (!interaction) {
-    res.writeHead(401, { "Content-Type": "text/plain" });
-    res.end("invalid signature");
-    return;
-  }
+await mini.registerMetadata(botToken, [
+  {
+    key: "is_miniapp",
+    name: "Is Mini App?",
+    description: "Is the user an assistant?",
+    type: RoleConnectionMetadataTypes.BooleanEqual,
+  },
+]);</code></pre>
+        <p><code>registerCommands()</code> bulk-uploads the command list represented by your modules. <code>registerMetadata()</code> publishes Linked Roles metadata fields. Both are intentionally explicit, so registration happens when you run the script rather than on every request.</p>
 
-  if (interaction.type === 1) {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ type: 1 }));
-    return;
-  }
-
-  const ctx = new InteractionContext({ interaction, rest });
-  let response;
-  try {
-    response = await router.dispatch(interaction, ctx);
-  } catch (error) {
-    console.error("interaction handler failed", error);
-    res.writeHead(500, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: "internal error" }));
-    return;
-  }
-
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify(response ?? ctx.deferReply()));
-}).listen(3000);</code></pre>
-          </div>
+        <h3>What happens when Discord calls the bot</h3>
+        <div class="steps">
+          <article><b>1</b><div><h3>Discord posts a signed payload</h3><p>The request arrives at <code>/api/interactions</code> with <code>x-signature-ed25519</code> and <code>x-signature-timestamp</code> headers.</p></div></article>
+          <article><b>2</b><div><h3>The adapter verifies the exact raw body</h3><p><code>createNodeHandler()</code> rejects missing or invalid signatures before parsing or dispatching application code.</p></div></article>
+          <article><b>3</b><div><h3>Auto-discovery finds the handler</h3><p>Commands match by command name. Components and modal submissions match by <code>custom_id</code>. Modules are dynamically imported once and cached.</p></div></article>
+          <article><b>4</b><div><h3>The handler controls the response lifecycle</h3><p>Use <code>reply()</code>, <code>update()</code>, <code>deferReply()</code>, <code>deferUpdate()</code>, <code>showModal()</code>, <code>editReply()</code>, or follow-up helpers depending on the interaction type.</p></div></article>
         </div>
+
+        <h3>Linked Roles flow</h3>
+        <p>The landing endpoint renders <code>index.html</code> through <code>mini.discordOAuthVerificationPage()</code>. The callback exchanges the OAuth code, stores the token payload in <code>MiniDatabase</code>, and writes the <code>is_miniapp</code> role-connection value:</p>
+        <pre><code>// api/discord-oauth-callback.ts
+export default mini.discordOAuthCallback({
+  templates: {
+    success: { htmlFile: "public/pages/connected.html" },
+    missingCode: { htmlFile: "public/pages/failed.html" },
+    oauthError: { htmlFile: "public/pages/failed.html" },
+    invalidState: { htmlFile: "public/pages/failed.html" },
+    serverError: { htmlFile: "public/pages/failed.html" },
+  },
+  onAuthorize: async ({ user, tokens }) =&gt; {
+    await database.set(user.id, {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresAt: tokens.expires_at,
+      scope: tokens.scope,
+    });
+
+    await updateDiscordMetadata(user.id, tokens.access_token);
+  },
+});</code></pre>
 
         <ul class="check-list">
           <li>Never parse JSON before verification; Ed25519 verification signs the exact raw body.</li>
-          <li>Store secrets in the platform secret manager, not in the repository.</li>
-          <li>Configure the production URL in Discord only after the endpoint responds to ping.</li>
-          <li>Return a defer response for work that may exceed Discord's initial response window.</li>
+          <li>Store secrets in Vercel environment variables, not in the repository.</li>
+          <li>Set the production interaction URL in Discord only after the endpoint responds to ping.</li>
+          <li>Use <code>DISCORD_GUILD_ID</code> while developing for fast guild-scoped command updates.</li>
+          <li>Use <code>mini.createCloudflareHandler()</code> or explicit core router wiring when deploying outside the template's Vercel path.</li>
         </ul>
       </section>
 
@@ -673,8 +688,9 @@ const launch = new AppCommandBuilder().setName("launch").toJSON();</code></pre>
   ButtonStyle,
   StringSelectMenuBuilder,
 } from "@minesa-org/mini-interaction";
+import type { MessageActionRowComponent } from "@minesa-org/mini-interaction";
 
-const row = new ActionRowBuilder()
+const row = new ActionRowBuilder&lt;MessageActionRowComponent&gt;()
   .addComponents(
     new ButtonBuilder()
       .setCustomId("approve:123")

@@ -14,6 +14,6 @@ Open `http://localhost:4173/`.
 
 ## Contents
 
-- `index.html` — documentation wiki covering Discord app setup, routing, interaction helpers, builders, REST, OAuth, database, webhook events, utilities, and recipes.
+- `index.html` — dark, app-style documentation centered on the [`mini-app`](https://github.com/theminesastudios/mini-app) setup path, plus routing, interaction helpers, builders, REST, OAuth, database, webhook events, utilities, and recipes.
 - `builder.html` — visual interaction flow builder.
 - `assets/` — icons and images.
