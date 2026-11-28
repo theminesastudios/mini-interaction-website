@@ -228,6 +228,7 @@ function FlowEditor() {
     setNodes(fresh.nodes);
     setEdges(fresh.edges);
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     toast.success("Flow reset");
   }
 
@@ -265,7 +266,7 @@ function FlowEditor() {
   }, [libraryQuery]);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
       <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-border bg-sidebar px-4 py-2">
         <div className="flex min-w-0 items-center gap-3">
           <Button asChild variant="ghost" size="icon" aria-label="Back to documentation"><a href="#overview"><ArrowLeft className="size-5" /></a></Button>
