@@ -266,10 +266,12 @@ button { color: inherit; }
 	transform: translate(-50%, 20px);
 	opacity: 0;
 	padding: 11px 14px;
+	border: 1px solid var(--line-strong);
 	border-radius: 12px;
-	background: var(--text);
-	color: white;
+	background: #202020;
+	color: var(--text);
 	font-size: 12px;
+	box-shadow: 0 14px 32px rgba(0,0,0,.34);
 	pointer-events: none;
 	transition: opacity .2s ease, transform .2s ease;
 }
