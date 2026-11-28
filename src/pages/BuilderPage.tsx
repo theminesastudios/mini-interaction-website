@@ -186,7 +186,8 @@ function FlowEditor() {
   const addNode = useCallback((type: string, position?: { x: number; y: number }) => {
     const id = `node-${crypto.randomUUID()}`;
     setNodes((current) => {
-      const fallback = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+      const pane = document.querySelector(".react-flow")?.getBoundingClientRect();
+      const fallback = screenToFlowPosition({ x: (pane?.left ?? 0) + (pane?.width ?? window.innerWidth) / 2, y: (pane?.top ?? 0) + (pane?.height ?? window.innerHeight) / 2 });
       const candidate = position ?? { x: fallback.x - 80 + (current.length % 3) * 250, y: fallback.y - 60 + Math.floor(current.length / 3) * 145 };
       const node = nodeFromDefinition(id, type, candidate);
       return [...current.map((item) => ({ ...item, selected: false })), { ...node, selected: true }];
@@ -324,6 +325,7 @@ function FlowEditor() {
             onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
             isValidConnection={(connection) => connection.source !== connection.target}
             deleteKeyCode={["Backspace", "Delete"]}
+            preventScrolling={false}
             fitView
             proOptions={{ hideAttribution: false }}
           >
