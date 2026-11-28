@@ -354,7 +354,16 @@ http.createServer(async (req, res) =&gt; {
   }
 
   const ctx = new InteractionContext({ interaction, rest });
-  const response = await router.dispatch(interaction, ctx);
+  let response;
+  try {
+    response = await router.dispatch(interaction, ctx);
+  } catch (error) {
+    console.error("interaction handler failed", error);
+    res.writeHead(500, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "internal error" }));
+    return;
+  }
+
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(JSON.stringify(response ?? ctx.deferReply()));
 }).listen(3000);</code></pre>
