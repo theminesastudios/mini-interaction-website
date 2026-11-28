@@ -246,11 +246,11 @@ await fetch(
 
         <div class="tabs" data-tabs>
           <div class="tab-list" role="tablist">
-            <button class="active" data-tab="vercel" role="tab">Vercel</button>
-            <button data-tab="cloudflare" role="tab">Cloudflare Workers</button>
-            <button data-tab="node" role="tab">Node</button>
+            <button class="active" id="deployment-tab-vercel" data-tab="vercel" role="tab" aria-selected="true" aria-controls="tab-vercel">Vercel</button>
+            <button id="deployment-tab-cloudflare" data-tab="cloudflare" role="tab" aria-selected="false" aria-controls="tab-cloudflare" tabindex="-1">Cloudflare Workers</button>
+            <button id="deployment-tab-node" data-tab="node" role="tab" aria-selected="false" aria-controls="tab-node" tabindex="-1">Node</button>
           </div>
-          <div class="tab-panel active" id="tab-vercel" role="tabpanel">
+          <div class="tab-panel active" id="tab-vercel" role="tabpanel" aria-labelledby="deployment-tab-vercel">
             <pre><code>// app/api/interactions/route.ts
 import { verifyAndParseInteraction, InteractionContext, DiscordRestClient } from "@minesa-org/mini-interaction";
 import { router } from "../../../router";
@@ -273,7 +273,7 @@ export async function POST(req: Request) {
   return Response.json((await router.dispatch(interaction, ctx)) ?? ctx.deferReply());
 }</code></pre>
           </div>
-          <div class="tab-panel" id="tab-cloudflare" role="tabpanel">
+          <div class="tab-panel" id="tab-cloudflare" role="tabpanel" aria-labelledby="deployment-tab-cloudflare" hidden>
             <pre><code>import {
   DiscordRestClient,
   InteractionContext,
@@ -301,7 +301,7 @@ export default {
   },
 };</code></pre>
           </div>
-          <div class="tab-panel" id="tab-node" role="tabpanel">
+          <div class="tab-panel" id="tab-node" role="tabpanel" aria-labelledby="deployment-tab-node" hidden>
             <pre><code>import http from "node:http";
 import {
   DiscordRestClient,
