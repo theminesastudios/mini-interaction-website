@@ -847,12 +847,8 @@ const endpoint = new WebhookEventEndpoint({
 });
 
 export async function POST(request: Request) {
-  const result = await endpoint.handle({
-    body: await request.text(),
-    signature: request.headers.get("x-signature-ed25519") ?? "",
-    timestamp: request.headers.get("x-signature-timestamp") ?? "",
-  });
-  return new Response(result.body, { status: result.status });
+  // handleFetch always returns a bodiless response; 204 responses cannot carry a body.
+  return endpoint.handleFetch(request);
 }</code></pre>
         <h3>Core APIs</h3>
         <table><thead><tr><th>API</th><th>Usage</th></tr></thead><tbody>
