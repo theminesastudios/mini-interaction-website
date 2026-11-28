@@ -92,21 +92,28 @@ function filterDocs(query) {
 }
 
 searchInput?.addEventListener("input", () => filterDocs(searchInput.value));
+
+const mobileNavQuery = window.matchMedia("(max-width: 860px)");
+function setNavOpen(open) {
+  document.body.classList.toggle("nav-open", open);
+  menuToggle?.setAttribute("aria-expanded", String(open));
+}
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && document.activeElement !== searchInput && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
     event.preventDefault();
+    if (mobileNavQuery.matches) setNavOpen(true);
     searchInput?.focus();
   }
-  if (event.key === "Escape") document.body.classList.remove("nav-open");
+  if (event.key === "Escape") setNavOpen(false);
 });
 
 menuToggle?.addEventListener("click", () => {
-  const open = document.body.classList.toggle("nav-open");
-  menuToggle.setAttribute("aria-expanded", String(open));
+  setNavOpen(!document.body.classList.contains("nav-open"));
 });
 
 for (const link of navLinks) {
-  link.addEventListener("click", () => document.body.classList.remove("nav-open"));
+  link.addEventListener("click", () => setNavOpen(false));
 }
 
 function updateBackToTop() {

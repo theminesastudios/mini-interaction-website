@@ -614,10 +614,15 @@ details p { margin: 0; padding: 0 15px 14px; font-size: 13.5px; }
     width: min(320px, 88vw);
     height: calc(100vh - 58px);
     transform: translateX(-105%);
-    transition: transform .22s ease;
+    visibility: hidden;
+    transition: transform .22s ease, visibility 0s .22s;
     box-shadow: 20px 0 70px rgba(34,20,12,.18);
   }
-  body.nav-open .sidebar { transform: translateX(0); }
+  body.nav-open .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform .22s ease, visibility 0s;
+  }
   .content { padding: 18px 14px 80px; }
   .doc-section { border-radius: 19px; padding: 22px 18px; scroll-margin-top: 72px; }
   .feature-grid, .api-grid, .two-column, .next-steps { grid-template-columns: 1fr; }
