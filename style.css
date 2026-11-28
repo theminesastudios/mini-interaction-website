@@ -355,7 +355,7 @@ p { margin: 10px 0 14px; color: var(--muted); }
 .steps { display: grid; gap: 10px; counter-reset: steps; }
 .steps article {
   display: grid;
-  grid-template-columns: 34px 1fr;
+  grid-template-columns: 34px minmax(0, 1fr);
   gap: 13px;
   padding: 15px;
   border: 1px solid var(--line);
@@ -372,6 +372,7 @@ p { margin: 10px 0 14px; color: var(--muted); }
   background: var(--brand);
   font-size: 12px;
 }
+.steps article > div { min-width: 0; }
 .steps h3 { margin: 0 0 3px; font-size: 15px; }
 .steps p { margin: 0; font-size: 14px; }
 .steps pre { margin: 12px 0 0; }
