@@ -226,15 +226,15 @@ const ping = new CommandBuilder()
 await fetch(
   `https://discord.com/api/v10/applications/${process.env.DISCORD_APPLICATION_ID}/commands`,
   {
-    method: "PUT",
+    method: "POST",
     headers: {
       Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify([ping]),
+    body: JSON.stringify(ping),
   },
 );</code></pre>
-        <p>If your project uses file-based command modules, <code>await mini.registerCommands()</code> serializes and uploads those modules for you. Set <code>guildId</code>/<code>DISCORD_GUILD_ID</code> while developing for faster guild-scoped updates.</p>
+        <p><code>POST</code> adds or updates this command without deleting unrelated commands. Discord's <code>PUT</code> command endpoints replace the entire command list; use them only when the payload intentionally represents every command. If your project uses file-based command modules, <code>await mini.registerCommands()</code> serializes and bulk-uploads those modules for you. Set <code>guildId</code>/<code>DISCORD_GUILD_ID</code> while developing for faster guild-scoped updates.</p>
 
         <div class="callout tip"><strong>Prefer the adapter when you use file-based modules.</strong><p><code>MiniInteraction</code> can load commands/components/modals from directories, create Node or Cloudflare handlers, and register loaded commands in one pass. See <a href="#miniinteraction">MiniInteraction</a>.</p></div>
       </section>
