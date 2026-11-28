@@ -47,6 +47,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "mini-interactions-flow-v2";
+const LEGACY_STORAGE_KEY = "mini-interactions-flow-v1";
 
 type FieldType = "text" | "textarea" | "select";
 type Field = { key: string; label: string; type: FieldType; placeholder?: string; options?: { value: string; label: string }[]; help?: string };
@@ -134,7 +135,7 @@ function nodeFromDefinition(id: string, type: string, position: { x: number; y: 
 function loadStored() {
   const fresh = createInitial();
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!stored) return fresh;
     const parsed = JSON.parse(stored);
     if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) return fresh;
@@ -179,7 +180,7 @@ function FlowEditor() {
 
   const onConnect = useCallback((connection: Connection) => {
     if (!connection.source || !connection.target || connection.source === connection.target) return;
-    setEdges((current) => addEdge({ ...connection, animated: true, type: "smoothstep" }, current.filter((edge) => !(edge.target === connection.target && edge.targetHandle === connection.targetHandle))));
+    setEdges((current) => addEdge({ ...connection, animated: true, type: "smoothstep" }, current.filter((edge) => !(edge.target === connection.target && edge.targetHandle === connection.targetHandle) && !(edge.source === connection.source && edge.sourceHandle === connection.sourceHandle))));
   }, []);
 
   const addNode = useCallback((type: string, position?: { x: number; y: number }) => {
@@ -221,6 +222,7 @@ function FlowEditor() {
   }
 
   function resetFlow() {
+    if (!window.confirm("Reset this flow and discard the saved local copy?")) return;
     const fresh = createInitial();
     setFlowName(fresh.name);
     setNodes(fresh.nodes);
@@ -283,7 +285,7 @@ function FlowEditor() {
       </header>
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[280px_minmax(0,1fr)_320px]">
-        <aside className="hidden min-h-0 border-r border-border bg-sidebar lg:flex lg:flex-col">
+        <aside className="flex max-h-80 min-h-0 border-r border-border bg-sidebar lg:max-h-none lg:flex-col">
           <div className="p-4 pb-3">
             <div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Library</span><Badge variant="secondary">{Object.keys(definitions).length}</Badge></div>
             <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search nodes" className="pl-9" /></div>
@@ -331,7 +333,7 @@ function FlowEditor() {
           <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-border bg-card/90 px-4 py-2 text-xs text-muted-foreground shadow-lg backdrop-blur">Drag nodes, connect outputs to inputs, then select a node to edit it. Delete removes selection.</div>
         </main>
 
-        <aside className="hidden min-h-0 border-l border-border bg-sidebar lg:flex lg:flex-col">
+        <aside className="flex max-h-96 min-h-0 border-l border-border bg-sidebar lg:max-h-none lg:flex-col">
           <div className="p-4 pb-3">
             <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Properties</div>
             <h2 className="text-base font-semibold">Inspector</h2>
@@ -380,52 +382,75 @@ function FlowEditor() {
 }
 
 function generateTypeScript(nodes: Node[], edges: Edge[]) {
-  const start = nodes.find((node) => (node.data as any).nodeType === "slash-command") ?? nodes.find((node) => (node.data as any).nodeType === "button");
-  if (!start) return "// Add a Slash Command or Button trigger to generate TypeScript.";
-  const command = (start.data as any).config ?? {};
-  const lines: string[] = [
-    'import { CommandBuilder, MessageFlags } from "@minesa-org/mini-interaction";',
-    'import type { SlashCommandHandler } from "@minesa-org/mini-interaction";',
-    "",
-    `export const ${camel(command.name || "generated")}Command = {`,
-    "  data: new CommandBuilder()",
-    `    .setName(${JSON.stringify(command.name || "generated")})`,
-    `    .setDescription(${JSON.stringify(command.description || "Generated command")}),`,
-    "",
-    "  handler: (async (interaction) => {",
-  ];
-  const visited = new Set<string>();
-  const emitChain = (nodeId: string | undefined, depth: number) => {
+  const startNode = nodes.find((node) => (node.data as any).nodeType === "slash-command") ?? nodes.find((node) => (node.data as any).nodeType === "button");
+  if (!startNode) return "// Add a Slash Command or Button trigger to generate TypeScript.";
+  const startType = (startNode.data as any).nodeType;
+  const trigger = (startNode.data as any).config ?? {};
+  const body: string[] = [];
+
+  const edgeFrom = (nodeId: string, handles: string[]) => edges.find((edge) => edge.source === nodeId && handles.includes(edge.sourceHandle ?? "next"));
+  const emitChain = (nodeId: string | undefined, depth: number, inherited: Set<string>) => {
+    const path = new Set(inherited);
     let current = nodes.find((node) => node.id === nodeId);
-    while (current && !visited.has(current.id)) {
-      visited.add(current.id);
+    while (current && !path.has(current.id)) {
+      path.add(current.id);
       const type = (current.data as any).nodeType;
       const config = (current.data as any).config ?? {};
       const pad = "    ".repeat(depth);
       if (type === "reply") {
-        lines.push(`${pad}return interaction.reply({`);
-        lines.push(`${pad}  content: ${JSON.stringify(config.content || "Hello!")},`);
-        if (config.visibility === "ephemeral") lines.push(`${pad}  flags: MessageFlags.Ephemeral,`);
-        lines.push(`${pad}});`);
-        current = undefined;
-        continue;
+        body.push(`${pad}return interaction.reply({`, `${pad}  content: ${JSON.stringify(config.content || "Hello!")},`);
+        if (config.visibility === "ephemeral") body.push(`${pad}  flags: MessageFlags.Ephemeral,`);
+        body.push(`${pad}});`);
+        return;
       }
-      if (type === "set-variable") lines.push(`${pad}const ${camel(config.name || "value")} = ${JSON.stringify(config.value || "")};`);
-      if (type === "database-get") lines.push(`${pad}const ${camel(config.key || "record").replace(/[^a-zA-Z0-9_$]/g, "") || "record"} = await database.get(${JSON.stringify(config.key || "key")});`)
-      if (type === "http-request") lines.push(`${pad}const response = await fetch(${JSON.stringify(config.url || "https://api.example.com")}, { method: ${JSON.stringify(config.method || "GET")} });`)
+      if (type === "set-variable") body.push(`${pad}const ${camel(config.name || "value")} = ${JSON.stringify(config.value || "")};`);
+      if (type === "database-get") body.push(`${pad}const storedValue = await database.get(${JSON.stringify(config.key || "key")});`);
+      if (type === "http-request") body.push(`${pad}const response = await fetch(${JSON.stringify(config.url || "https://api.example.com")}, { method: ${JSON.stringify(config.method || "GET")} });`);
       if (type === "condition") {
-        lines.push(`${pad}// Configure this generated branch before production use.`);
-        lines.push(`${pad}if (${expressionCode(config.expression || "true")}) {`);
+        const trueEdge = edgeFrom(current.id, ["true"]);
+        const falseEdge = edgeFrom(current.id, ["false"]);
+        body.push(`${pad}if (${expressionCode(config.expression || "true")}) {`);
+        emitChain(trueEdge?.target, depth + 1, path);
+        body.push(`${pad}} else {`);
+        emitChain(falseEdge?.target, depth + 1, path);
+        body.push(`${pad}}`);
+        return;
       }
-      const edge = edges.find((item) => item.source === current!.id && (item.sourceHandle === "next" || item.sourceHandle === "true" || !item.sourceHandle));
-      current = edge ? nodes.find((node) => node.id === edge.target) : undefined;
+      current = nodes.find((node) => node.id === edgeFrom(current!.id, ["next", ""])?.target);
     }
   };
-  const first = edges.find((edge) => edge.source === start.id);
-  emitChain(first?.target, 1);
-  if (!lines.some((line) => line.includes("return interaction.reply"))) lines.push('    return interaction.reply({ content: "Configure this generated command." });');
-  lines.push("  }) satisfies SlashCommandHandler,", "};");
-  return lines.join("\n");
+  emitChain(edgeFrom(startNode.id, ["next", ""])?.target, 1, new Set([startNode.id]));
+  if (!body.some((line) => line.includes("return interaction.reply"))) body.push('    return interaction.reply({ content: "Configure this generated flow before production use." });');
+
+  if (startType === "button") {
+    return [
+      'import { MessageFlags } from "@minesa-org/mini-interaction";',
+      'import type { ComponentHandler } from "@minesa-org/mini-interaction";',
+      "",
+      "export const generatedButton = {",
+      `  customId: ${JSON.stringify(trigger.customId || "generated_button")},`,
+      "",
+      "  handler: (async (interaction) => {",
+      ...body,
+      "  }) satisfies ComponentHandler,",
+      "};",
+    ].join("\n");
+  }
+
+  return [
+    'import { CommandBuilder, MessageFlags } from "@minesa-org/mini-interaction";',
+    'import type { SlashCommandHandler } from "@minesa-org/mini-interaction";',
+    "",
+    `export const ${camel(trigger.name || "generated")}Command = {`,
+    "  data: new CommandBuilder()",
+    `    .setName(${JSON.stringify(trigger.name || "generated")})`,
+    `    .setDescription(${JSON.stringify(trigger.description || "Generated command")}),`,
+    "",
+    "  handler: (async (interaction) => {",
+    ...body,
+    "  }) satisfies SlashCommandHandler,",
+    "};",
+  ].join("\n");
 }
 
 function expressionCode(value: string) {

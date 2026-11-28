@@ -128,7 +128,8 @@ export default function DocsPage() {
       const tag = (document.activeElement?.tagName ?? "").toLowerCase();
       if (event.key === "/" && tag !== "input" && tag !== "textarea") {
         event.preventDefault();
-        document.getElementById("docs-search")?.focus();
+        if (window.innerWidth < 1024) setOpen(true);
+        window.setTimeout(() => Array.from(document.querySelectorAll<HTMLElement>("[data-docs-search]")).find((input) => input.offsetParent)?.focus(), 50);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -139,7 +140,7 @@ export default function DocsPage() {
     <div className="flex h-full flex-col gap-5">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input id="docs-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" className="h-10 border-input bg-background/70 pl-9 pr-10" />
+        <Input data-docs-search value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" className="h-10 border-input bg-background/70 pl-9 pr-10" />
         <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-border bg-muted px-1.5 text-[10px] text-muted-foreground">/</kbd>
       </div>
       <ScrollArea className="min-h-0 flex-1 pr-3">
