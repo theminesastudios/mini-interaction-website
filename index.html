@@ -323,7 +323,16 @@ http.createServer(async (req, res) =&gt; {
   }
 
   const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
+  let bodySize = 0;
+  for await (const chunk of req) {
+    bodySize += chunk.length;
+    if (bodySize &gt; 1_000_000) {
+      res.writeHead(413, { "Content-Type": "text/plain" });
+      res.end("request body too large");
+      return;
+    }
+    chunks.push(chunk);
+  }
 
   const interaction = await verifyAndParseInteraction({
     body: Buffer.concat(chunks).toString("utf8"),
