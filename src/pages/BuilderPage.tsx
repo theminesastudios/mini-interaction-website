@@ -176,7 +176,7 @@ function FlowEditor() {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
   const [libraryQuery, setLibraryQuery] = useState("");
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
 
   const onConnect = useCallback((connection: Connection) => {
     if (!connection.source || !connection.target || connection.source === connection.target) return;
@@ -188,12 +188,13 @@ function FlowEditor() {
     setNodes((current) => {
       const pane = document.querySelector(".react-flow")?.getBoundingClientRect();
       const fallback = screenToFlowPosition({ x: (pane?.left ?? 0) + (pane?.width ?? window.innerWidth) / 2, y: (pane?.top ?? 0) + (pane?.height ?? window.innerHeight) / 2 });
-      const candidate = position ?? { x: fallback.x - 120 + (current.length % 2) * 240, y: fallback.y - 70 + Math.floor(current.length / 2) * 145 };
+      const candidate = position ?? { x: fallback.x - 60 + (current.length % 3) * 60, y: fallback.y - 40 + (Math.floor(current.length / 3) % 2) * 80 };
       const node = nodeFromDefinition(id, type, candidate);
       return [...current.map((item) => ({ ...item, selected: false })), { ...node, selected: true }];
     });
+    window.setTimeout(() => fitView({ padding: 0.2, duration: 200 }), 50);
     toast.success(`${definitions[type].title} added`);
-  }, [screenToFlowPosition]);
+  }, [screenToFlowPosition, fitView]);
 
   const onDrop = useCallback((event: React.DragEvent) => {
     event.preventDefault();
@@ -325,7 +326,7 @@ function FlowEditor() {
             onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
             isValidConnection={(connection) => connection.source !== connection.target}
             deleteKeyCode={["Backspace", "Delete"]}
-            preventScrolling={window.innerWidth < 1024}
+            preventScrolling={window.innerWidth >= 1024}
             fitView
             proOptions={{ hideAttribution: false }}
           >
