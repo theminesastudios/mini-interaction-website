@@ -302,15 +302,51 @@ export default {
           </div>
           <div class="tab-panel" id="tab-node" role="tabpanel">
             <pre><code>import http from "node:http";
-import { MiniInteraction } from "@minesa-org/mini-interaction";
+import {
+  DiscordRestClient,
+  InteractionContext,
+  verifyAndParseInteraction,
+} from "@minesa-org/mini-interaction";
+import { router } from "./router";
 
-const mini = new MiniInteraction({ debug: true });
-const handler = mini.createNodeHandler();
+const rest = new DiscordRestClient({
+  applicationId: process.env.DISCORD_APPLICATION_ID!,
+  token: process.env.DISCORD_BOT_TOKEN!,
+});
 
-http.createServer((req, res) =&gt; {
-  if (req.url === "/interactions" &amp;&amp; req.method === "POST") return handler(req, res);
-  res.statusCode = 404;
-  res.end();
+http.createServer(async (req, res) =&gt; {
+  if (req.url !== "/interactions" || req.method !== "POST") {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+
+  const interaction = await verifyAndParseInteraction({
+    body: Buffer.concat(chunks).toString("utf8"),
+    signature: req.headers["x-signature-ed25519"]?.toString() ?? "",
+    timestamp: req.headers["x-signature-timestamp"]?.toString() ?? "",
+    publicKey: process.env.DISCORD_PUBLIC_KEY!,
+  }).catch(() =&gt; null);
+
+  if (!interaction) {
+    res.writeHead(401, { "Content-Type": "text/plain" });
+    res.end("invalid signature");
+    return;
+  }
+
+  if (interaction.type === 1) {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ type: 1 }));
+    return;
+  }
+
+  const ctx = new InteractionContext({ interaction, rest });
+  const response = await router.dispatch(interaction, ctx);
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(response ?? ctx.deferReply()));
 }).listen(3000);</code></pre>
           </div>
         </div>
