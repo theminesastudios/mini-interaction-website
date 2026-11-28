@@ -444,15 +444,24 @@ router
           </tbody>
         </table>
         <h3>Slow operation pattern</h3>
-        <pre><code>router.onCommand("report", (interaction, ctx) =&gt; {
-  const response = ctx.deferReply();
+        <pre><code>function createRouter(waitUntil: (promise: Promise&lt;unknown&gt;) =&gt; void) {
+  const router = new InteractionRouter();
 
-  void generateReport()
-    .then(() =&gt; ctx.editReply({ content: "Your report is ready." }))
-    .catch(() =&gt; ctx.editReply({ content: "Could not generate the report." }));
+  router.onCommand("report", (interaction, ctx) =&gt; {
+    const response = ctx.deferReply();
 
-  return response;
-});</code></pre>
+    waitUntil(
+      generateReport()
+        .then(() =&gt; ctx.editReply({ content: "Your report is ready." }))
+        .catch(() =&gt; ctx.editReply({ content: "Could not generate the report." })),
+    );
+
+    return response;
+  });
+
+  return router;
+}</code></pre>
+        <p>Serverless platforms can end the invocation as soon as the defer response is returned, so background work must be tied to the request lifetime. In Cloudflare Workers, pass the execution context's <code>ctx.waitUntil.bind(ctx)</code>; on Vercel, pass <code>waitUntil</code> from <code>@vercel/functions</code>. <code>MiniInteraction</code>'s ready-made handlers perform this scheduling for their own deferred work.</p>
       </section>
 
       <section class="doc-section" id="miniinteraction" data-title="MiniInteraction">
