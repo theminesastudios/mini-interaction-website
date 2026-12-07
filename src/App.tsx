@@ -1,9 +1,13 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import DocsPage from "@/pages/DocsPage";
+import HomePage from "@/pages/HomePage";
 const BuilderPage = lazy(() => import("@/pages/BuilderPage"));
 
 function currentRoute() {
-  return window.location.hash.startsWith("#/builder") ? "builder" : "docs";
+  const hash = window.location.hash;
+  if (hash.startsWith("#/builder")) return "builder";
+  if (hash.startsWith("#/docs") || (hash.length > 1 && !hash.startsWith("#/"))) return "docs";
+  return "home";
 }
 
 export default function App() {
@@ -15,5 +19,6 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  return route === "builder" ? <Suspense fallback={<div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Loading builder…</div>}><BuilderPage /></Suspense> : <DocsPage />;
+  if (route === "builder") return <Suspense fallback={<div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Loading builder…</div>}><BuilderPage /></Suspense>;
+  return route === "docs" ? <DocsPage /> : <HomePage />;
 }

@@ -83,7 +83,7 @@ function textOf(html: string) {
 
 function Brand() {
   return (
-    <a href="#overview" className="flex items-center gap-2.5 text-foreground no-underline">
+    <a href="#/" className="flex items-center gap-2.5 text-foreground no-underline">
       <img src="/assets/mini-interaction.svg" alt="" className="h-5 w-auto shrink-0" />
       <span className="grid gap-0.5">
         <strong className="text-[13px] leading-none tracking-tight">mini-interaction</strong>
@@ -113,6 +113,17 @@ export default function DocsPage() {
       code.dataset.highlighted = "true";
     });
   });
+
+  useEffect(() => {
+    const scrollToHashSection = () => {
+      const match = window.location.hash.match(/^#\/docs\/?([^/]+)?/);
+      const id = match?.[1] || "overview";
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 30);
+    };
+    scrollToHashSection();
+    window.addEventListener("hashchange", scrollToHashSection);
+    return () => window.removeEventListener("hashchange", scrollToHashSection);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -182,7 +193,7 @@ export default function DocsPage() {
                     const Icon = iconById[section.id] ?? BookOpen;
                     return (
                       <Button key={section.id} asChild variant="ghost" className={cn("h-8 w-full justify-start gap-2.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground hover:bg-accent hover:text-foreground")}>
-                        <a href={`#${section.id}`} onClick={() => setOpen(false)}>
+                        <a href={`#/docs/${section.id}`} onClick={() => setOpen(false)}>
                           <Icon className="size-4" />
                           <span className="truncate">{section.title}</span>
                         </a>
@@ -251,7 +262,7 @@ export default function DocsPage() {
         <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">On this page</div>
         <nav className="grid gap-0.5 border-l border-border pl-3">
           {docsSections.map((section) => (
-            <a key={section.id} href={`#${section.id}`} className={cn("rounded-md px-2 py-1.5 text-xs leading-snug text-muted-foreground transition hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground")}>{section.title}</a>
+            <a key={section.id} href={`#/docs/${section.id}`} className={cn("rounded-md px-2 py-1.5 text-xs leading-snug text-muted-foreground transition hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground")}>{section.title}</a>
           ))}
         </nav>
         <Badge variant="outline" className="mt-6 border-border bg-card text-muted-foreground">mini-app centered</Badge>
