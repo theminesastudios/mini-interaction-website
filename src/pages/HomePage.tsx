@@ -5,9 +5,9 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 
 const people = [
-  { name: "Mica", src: "/assets/mica.webp" },
-  { name: "Neo", src: "/assets/neo.webp" },
-  { name: "Saku", src: "/assets/saku.webp" },
+  { name: "Mica", src: "/assets/team/avatar-mica.svg" },
+  { name: "Neo", src: "/assets/team/avatar-neo.svg" },
+  { name: "Telahair", src: "/assets/team/avatar-telahair.svg" },
 ];
 
 async function copyInstallCommand() {
