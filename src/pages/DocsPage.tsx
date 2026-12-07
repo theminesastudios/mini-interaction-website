@@ -136,7 +136,7 @@ export default function DocsPage() {
   }, []);
 
   const nav = (
-    <div className="flex h-full flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input data-docs-search value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="h-9 rounded-md border-input bg-background pl-9 pr-10 shadow-none placeholder:text-muted-foreground/80" />
