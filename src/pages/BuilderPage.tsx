@@ -341,9 +341,9 @@ function FlowEditor() {
             fitView
             proOptions={{ hideAttribution: false }}
           >
-            <Background gap={22} size={1} color="rgba(0,0,0,.12)" />
+            <Background gap={22} size={1} color="rgba(255,255,255,.11)" />
             <Controls />
-            <MiniMap pannable zoomable nodeColor="#171717" maskColor="rgba(247,247,245,.72)" />
+            <MiniMap pannable zoomable nodeColor="#d8d8d5" maskColor="rgba(20,20,20,.72)" />
           </ReactFlow>
           <div className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full border border-border bg-card/95 px-4 py-2 text-xs text-muted-foreground shadow-sm sm:block">Drag nodes, connect outputs to inputs, then select a node to edit it. Delete removes selection.</div>
         </main>
