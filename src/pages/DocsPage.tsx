@@ -29,7 +29,21 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { docsSections } from "@/data/docsSections";
 import { cn } from "@/lib/utils";
+import hljs from "highlight.js/lib/core";
+import bash from "highlight.js/lib/languages/bash";
+import ini from "highlight.js/lib/languages/ini";
+import javascript from "highlight.js/lib/languages/javascript";
+import json from "highlight.js/lib/languages/json";
+import shell from "highlight.js/lib/languages/shell";
+import typescript from "highlight.js/lib/languages/typescript";
 import { toast } from "sonner";
+
+hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("ini", ini);
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("json", json);
+hljs.registerLanguage("shell", shell);
+hljs.registerLanguage("typescript", typescript);
 
 const groups = [
   { label: "Start", icon: Rocket, ids: ["overview", "discord-setup", "quickstart", "deployment"] },
@@ -89,6 +103,16 @@ export default function DocsPage() {
     if (!q) return new Set(docsSections.map((section) => section.id));
     return new Set(docsSections.filter((section) => `${section.title} ${textOf(section.html)}`.includes(q)).map((section) => section.id));
   }, [query]);
+
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>(".docs-content pre code").forEach((code) => {
+      if (code.dataset.highlighted) return;
+      const result = hljs.highlightAuto(code.textContent ?? "");
+      code.innerHTML = result.value;
+      code.classList.add("hljs");
+      code.dataset.highlighted = "true";
+    });
+  });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
