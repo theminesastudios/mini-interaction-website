@@ -84,7 +84,7 @@ function textOf(html: string) {
 function Brand() {
   return (
     <a href="#overview" className="flex items-center gap-2.5 text-foreground no-underline">
-      <span className="grid size-8 place-items-center rounded-md bg-foreground text-[12px] font-bold text-background">MI</span>
+      <img src="/assets/mini-interaction.svg" alt="" className="h-5 w-auto shrink-0" />
       <span className="grid gap-0.5">
         <strong className="text-[13px] leading-none tracking-tight">mini-interaction</strong>
         <span className="text-[11px] leading-none text-muted-foreground">Docs & builder</span>
@@ -175,7 +175,6 @@ export default function DocsPage() {
             return (
               <div key={group.label}>
                 <div className="mb-2 flex items-center gap-2 px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                  <group.icon className="size-3.5 text-primary" />
                   {group.label}
                 </div>
                 <div className="space-y-1">
