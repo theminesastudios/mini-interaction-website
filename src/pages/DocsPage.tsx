@@ -19,7 +19,6 @@ import {
   SquareTerminal,
   Webhook,
   Wrench,
-  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,7 +70,7 @@ function textOf(html: string) {
 function Brand() {
   return (
     <a href="#overview" className="flex items-center gap-2.5 text-foreground no-underline">
-      <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-[#828fff] to-[#5158c7] text-[13px] font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,.2),0_0_28px_rgba(113,112,255,.22)]">MI</span>
+      <span className="grid size-8 place-items-center rounded-md bg-foreground text-[12px] font-bold text-background">MI</span>
       <span className="grid gap-0.5">
         <strong className="text-[13px] leading-none tracking-tight">mini-interaction</strong>
         <span className="text-[11px] leading-none text-muted-foreground">Docs & builder</span>
@@ -140,7 +139,7 @@ export default function DocsPage() {
     <div className="flex h-full flex-col gap-5">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input data-docs-search value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" className="h-9 rounded-lg border-white/10 bg-white/[0.035] pl-9 pr-10 shadow-none placeholder:text-muted-foreground/80" />
+        <Input data-docs-search value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="h-9 rounded-md border-input bg-background pl-9 pr-10 shadow-none placeholder:text-muted-foreground/80" />
         <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-border bg-muted px-1.5 text-[10px] text-muted-foreground">/</kbd>
       </div>
       <ScrollArea className="min-h-0 flex-1 pr-3">
@@ -159,7 +158,7 @@ export default function DocsPage() {
                   {visible.map((section) => {
                     const Icon = iconById[section.id] ?? BookOpen;
                     return (
-                      <Button key={section.id} asChild variant="ghost" className={cn("h-8 w-full justify-start gap-2.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:bg-white/[0.045] hover:text-foreground", active === section.id && "bg-primary/12 text-[#b9bcff] shadow-[inset_2px_0_0_#7170ff] hover:bg-primary/15 hover:text-[#c4c5ff]")}>
+                      <Button key={section.id} asChild variant="ghost" className={cn("h-8 w-full justify-start gap-2.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground shadow-[inset_2px_0_0_#171717] hover:bg-accent hover:text-foreground")}>
                         <a href={`#${section.id}`} onClick={() => setOpen(false)}>
                           <Icon className="size-4" />
                           <span className="truncate">{section.title}</span>
@@ -176,13 +175,13 @@ export default function DocsPage() {
       </ScrollArea>
       <Separator />
       <div className="grid gap-1 pb-2">
-        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-white/[0.045]">
+        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="#/builder"><Component className="size-4" /> Visual builder</a>
         </Button>
-        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-white/[0.045]">
+        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="https://github.com/theminesastudios/mini-interaction" target="_blank" rel="noreferrer"><ExternalLink className="size-4" /> Library</a>
         </Button>
-        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-white/[0.045]">
+        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="https://github.com/theminesastudios/mini-app" target="_blank" rel="noreferrer"><ExternalLink className="size-4" /> mini-app template</a>
         </Button>
       </div>
@@ -191,23 +190,22 @@ export default function DocsPage() {
 
   return (
     <div className="min-h-screen bg-transparent lg:grid lg:grid-cols-[272px_minmax(0,1fr)_216px]">
-      <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar/95 px-4 py-4 shadow-[inset_-1px_0_0_rgba(255,255,255,.015)] backdrop-blur lg:block">
+      <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar px-4 py-4 lg:block">
         <div className="flex h-full flex-col gap-5">
           <Brand />
           {nav}
         </div>
       </aside>
 
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background/82 px-4 backdrop-blur-xl lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur lg:hidden">
         <Brand />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" aria-label="Open navigation"><Menu className="size-5" /></Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-[320px] border-sidebar-border bg-sidebar p-5">
-            <SheetHeader className="mb-5 flex-row items-center justify-between space-y-0 text-left">
+            <SheetHeader className="mb-5 flex-row items-center justify-between space-y-0 pr-8 text-left">
               <SheetTitle><Brand /></SheetTitle>
-              <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close navigation"><X className="size-5" /></Button>
             </SheetHeader>
             {nav}
           </SheetContent>
@@ -216,10 +214,6 @@ export default function DocsPage() {
 
       <main className="min-w-0 px-4 py-5 sm:px-7 lg:px-9 lg:py-6">
         <div className="mx-auto max-w-[940px] pb-24">
-          <div className="mb-4 hidden items-center justify-between text-xs text-muted-foreground sm:flex">
-            <span className="flex items-center gap-2"><span className="text-foreground/80">Docs</span><span className="text-muted-foreground/50">/</span><span>{docsSections.find((section) => section.id === active)?.title ?? "Overview"}</span></span>
-            <span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]" /> Edge-ready reference</span>
-          </div>
           <div className="space-y-4">
             {docsSections.map((section) => (
               <Card key={section.id} id={section.id} className={cn("docs-card docs-content overflow-hidden border-border bg-card py-0 ring-foreground/5 shadow-none", section.id === "overview" && "docs-hero")}>
@@ -232,12 +226,12 @@ export default function DocsPage() {
 
       <aside className="sticky top-0 hidden h-screen overflow-y-auto px-4 py-7 xl:block">
         <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">On this page</div>
-        <nav className="grid gap-0.5 border-l border-white/8 pl-3">
+        <nav className="grid gap-0.5 border-l border-border pl-3">
           {docsSections.map((section) => (
-            <a key={section.id} href={`#${section.id}`} className={cn("rounded-md px-2 py-1.5 text-xs leading-snug text-muted-foreground transition hover:bg-white/[0.04] hover:text-foreground", active === section.id && "bg-primary/10 text-[#b9bcff]")}>{section.title}</a>
+            <a key={section.id} href={`#${section.id}`} className={cn("rounded-md px-2 py-1.5 text-xs leading-snug text-muted-foreground transition hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground")}>{section.title}</a>
           ))}
         </nav>
-        <Badge variant="outline" className="mt-6 border-primary/25 bg-primary/8 text-[#b9bcff]">mini-app centered</Badge>
+        <Badge variant="outline" className="mt-6 border-border bg-card text-muted-foreground">mini-app centered</Badge>
       </aside>
     </div>
   );
