@@ -9,7 +9,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <TooltipProvider>
       <App />
-      <Toaster position="bottom-center" richColors closeButton />
+      <Toaster position="bottom-center" closeButton />
     </TooltipProvider>
   </StrictMode>,
 );

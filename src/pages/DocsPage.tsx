@@ -19,7 +19,6 @@ import {
   SquareTerminal,
   Webhook,
   Wrench,
-  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +29,21 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { docsSections } from "@/data/docsSections";
 import { cn } from "@/lib/utils";
+import hljs from "highlight.js/lib/core";
+import bash from "highlight.js/lib/languages/bash";
+import ini from "highlight.js/lib/languages/ini";
+import javascript from "highlight.js/lib/languages/javascript";
+import json from "highlight.js/lib/languages/json";
+import shell from "highlight.js/lib/languages/shell";
+import typescript from "highlight.js/lib/languages/typescript";
 import { toast } from "sonner";
+
+hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("ini", ini);
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("json", json);
+hljs.registerLanguage("shell", shell);
+hljs.registerLanguage("typescript", typescript);
 
 const groups = [
   { label: "Start", icon: Rocket, ids: ["overview", "discord-setup", "quickstart", "deployment"] },
@@ -70,11 +83,11 @@ function textOf(html: string) {
 
 function Brand() {
   return (
-    <a href="#overview" className="flex items-center gap-3 text-foreground no-underline">
-      <span className="grid size-10 place-items-center rounded-xl bg-primary text-sm font-black text-primary-foreground shadow-lg shadow-black/25">MI</span>
-      <span className="grid">
-        <strong className="text-sm tracking-tight">mini-interaction</strong>
-        <span className="text-xs text-muted-foreground">Documentation</span>
+    <a href="#/" className="flex items-center gap-2.5 text-foreground no-underline">
+      <img src="/assets/mini-interaction.svg" alt="" className="h-5 w-auto shrink-0" />
+      <span className="grid gap-0.5">
+        <strong className="text-[13px] leading-none tracking-tight">mini-interaction</strong>
+        <span className="text-[11px] leading-none text-muted-foreground">Docs & builder</span>
       </span>
     </a>
   );
@@ -90,6 +103,27 @@ export default function DocsPage() {
     if (!q) return new Set(docsSections.map((section) => section.id));
     return new Set(docsSections.filter((section) => `${section.title} ${textOf(section.html)}`.includes(q)).map((section) => section.id));
   }, [query]);
+
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>(".docs-content pre code").forEach((code) => {
+      if (code.dataset.highlighted) return;
+      const result = hljs.highlightAuto(code.textContent ?? "");
+      code.innerHTML = result.value;
+      code.classList.add("hljs");
+      code.dataset.highlighted = "true";
+    });
+  });
+
+  useEffect(() => {
+    const scrollToHashSection = () => {
+      const match = window.location.hash.match(/^#\/docs\/?([^/]+)?/);
+      const id = match?.[1] || "overview";
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 30);
+    };
+    scrollToHashSection();
+    window.addEventListener("hashchange", scrollToHashSection);
+    return () => window.removeEventListener("hashchange", scrollToHashSection);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -137,10 +171,10 @@ export default function DocsPage() {
   }, []);
 
   const nav = (
-    <div className="flex h-full flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input data-docs-search value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" className="h-10 border-input bg-background/70 pl-9 pr-10" />
+        <Input data-docs-search value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search docs" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="h-9 rounded-md border-input bg-background pl-9 pr-10 shadow-none placeholder:text-muted-foreground/80" />
         <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-border bg-muted px-1.5 text-[10px] text-muted-foreground">/</kbd>
       </div>
       <ScrollArea className="min-h-0 flex-1 pr-3">
@@ -152,15 +186,14 @@ export default function DocsPage() {
             return (
               <div key={group.label}>
                 <div className="mb-2 flex items-center gap-2 px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                  <group.icon className="size-3.5 text-primary" />
                   {group.label}
                 </div>
                 <div className="space-y-1">
                   {visible.map((section) => {
                     const Icon = iconById[section.id] ?? BookOpen;
                     return (
-                      <Button key={section.id} asChild variant="ghost" className={cn("h-9 w-full justify-start gap-2.5 px-2.5 text-[13px] text-muted-foreground hover:text-foreground", active === section.id && "bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary")}>
-                        <a href={`#${section.id}`} onClick={() => setOpen(false)}>
+                      <Button key={section.id} asChild variant="ghost" className={cn("h-8 w-full justify-start gap-2.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground hover:bg-accent hover:text-foreground")}>
+                        <a href={`#/docs/${section.id}`} onClick={() => setOpen(false)}>
                           <Icon className="size-4" />
                           <span className="truncate">{section.title}</span>
                         </a>
@@ -176,13 +209,13 @@ export default function DocsPage() {
       </ScrollArea>
       <Separator />
       <div className="grid gap-1 pb-2">
-        <Button asChild variant="ghost" className="justify-start text-muted-foreground">
+        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="#/builder"><Component className="size-4" /> Visual builder</a>
         </Button>
-        <Button asChild variant="ghost" className="justify-start text-muted-foreground">
+        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="https://github.com/theminesastudios/mini-interaction" target="_blank" rel="noreferrer"><ExternalLink className="size-4" /> Library</a>
         </Button>
-        <Button asChild variant="ghost" className="justify-start text-muted-foreground">
+        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="https://github.com/theminesastudios/mini-app" target="_blank" rel="noreferrer"><ExternalLink className="size-4" /> mini-app template</a>
         </Button>
       </div>
@@ -190,48 +223,49 @@ export default function DocsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[280px_minmax(0,1fr)_230px]">
-      <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar px-4 py-5 lg:block">
-        <div className="flex h-full flex-col gap-6">
+    <div className="min-h-screen bg-transparent lg:grid lg:grid-cols-[272px_minmax(0,1fr)_216px]">
+      <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar px-4 py-4 lg:block">
+        <div className="flex h-full flex-col gap-5">
           <Brand />
           {nav}
         </div>
       </aside>
 
-      <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur lg:hidden">
         <Brand />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" aria-label="Open navigation"><Menu className="size-5" /></Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-[320px] border-sidebar-border bg-sidebar p-5">
-            <SheetHeader className="mb-5 flex-row items-center justify-between space-y-0 text-left">
+            <SheetHeader className="mb-5 flex-row items-center justify-between space-y-0 pr-8 text-left">
               <SheetTitle><Brand /></SheetTitle>
-              <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close navigation"><X className="size-5" /></Button>
             </SheetHeader>
             {nav}
           </SheetContent>
         </Sheet>
       </div>
 
-      <main className="min-w-0 px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-[940px] space-y-5 pb-24">
-          {docsSections.map((section) => (
-            <Card key={section.id} id={section.id} className={cn("docs-card docs-content overflow-hidden border-border bg-card py-0 shadow-2xl shadow-black/15", section.id === "overview" && "docs-hero")}>
-              <div className="p-6 sm:p-9" dangerouslySetInnerHTML={{ __html: section.html }} />
-            </Card>
-          ))}
+      <main className="min-w-0 px-4 py-5 sm:px-7 lg:px-9 lg:py-6">
+        <div className="mx-auto max-w-[940px] pb-24">
+          <div className="space-y-4">
+            {docsSections.map((section) => (
+              <Card key={section.id} id={section.id} className={cn("docs-card docs-content overflow-hidden border-border bg-card py-0 ring-foreground/5 shadow-none", section.id === "overview" && "docs-hero")}>
+                <div className="p-5 sm:p-8" dangerouslySetInnerHTML={{ __html: section.html }} />
+              </Card>
+            ))}
+          </div>
         </div>
       </main>
 
-      <aside className="sticky top-0 hidden h-screen overflow-y-auto px-4 py-8 xl:block">
-        <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">On this page</div>
-        <nav className="grid gap-1 border-l border-border pl-3">
+      <aside className="sticky top-0 hidden h-screen overflow-y-auto px-4 py-7 xl:block">
+        <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">On this page</div>
+        <nav className="grid gap-0.5 border-l border-border pl-3">
           {docsSections.map((section) => (
-            <a key={section.id} href={`#${section.id}`} className={cn("rounded px-2 py-1 text-xs text-muted-foreground transition hover:text-foreground", active === section.id && "bg-primary/10 text-primary")}>{section.title}</a>
+            <a key={section.id} href={`#/docs/${section.id}`} className={cn("rounded-md px-2 py-1.5 text-xs leading-snug text-muted-foreground transition hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground")}>{section.title}</a>
           ))}
         </nav>
-        <Badge variant="outline" className="mt-6 border-primary/30 text-primary">mini-app centered</Badge>
+        <Badge variant="outline" className="mt-6 border-border bg-card text-muted-foreground">mini-app centered</Badge>
       </aside>
     </div>
   );

@@ -279,17 +279,17 @@ function FlowEditor() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
-      <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-border bg-sidebar px-4 py-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Back to documentation"><a href="#overview"><ArrowLeft className="size-5" /></a></Button>
-          <span className="grid size-10 place-items-center rounded-xl bg-primary text-sm font-black text-primary-foreground">MI</span>
+      <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 py-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Button asChild variant="ghost" size="icon" className="rounded-md hover:bg-accent" aria-label="Back to documentation"><a href="#/docs/overview"><ArrowLeft className="size-5" /></a></Button>
+          <img src="/assets/mini-interaction.svg" alt="" className="h-5 w-auto shrink-0" />
           <div className="min-w-0">
-            <Input value={flowName} onChange={(event) => setFlowName(event.target.value)} className="h-8 w-52 border-transparent bg-transparent px-0 text-sm font-semibold shadow-none focus-visible:ring-1" />
-            <p className="text-xs text-muted-foreground">Visual HTTP interaction builder</p>
+            <Input value={flowName} onChange={(event) => setFlowName(event.target.value)} className="h-7 w-52 border-transparent bg-transparent px-0 text-[13px] font-semibold shadow-none focus-visible:ring-1" />
+            <p className="text-[11px] text-muted-foreground">Visual HTTP interaction builder</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="border-primary/30 text-primary"><span className="mr-1 size-1.5 rounded-full bg-primary" /> Local prototype</Badge>
+          <Badge variant="outline" className="border-border bg-card text-muted-foreground"><span className="mr-1 size-1.5 rounded-full bg-muted-foreground/60" /> Local prototype</Badge>
           <Button variant="outline" size="sm" onClick={resetFlow}><RotateCcw /> Reset</Button>
           <Button variant="outline" size="sm" onClick={saveFlow}><Save /> Save</Button>
           <Button variant="outline" size="sm" onClick={exportFlow}><Download /> Export JSON</Button>
@@ -298,10 +298,10 @@ function FlowEditor() {
       </header>
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[280px_minmax(0,1fr)_320px]">
-        <aside className="flex max-h-80 min-h-0 border-r border-border bg-sidebar lg:max-h-none lg:flex-col">
+        <aside className="order-2 flex max-h-80 min-h-0 flex-col border-r border-sidebar-border bg-sidebar lg:order-none lg:max-h-none">
           <div className="p-4 pb-3">
-            <div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Library</span><Badge variant="secondary">{Object.keys(definitions).length}</Badge></div>
-            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search nodes" className="pl-9" /></div>
+            <div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Library</span><Badge variant="secondary" className="bg-secondary text-muted-foreground">{Object.keys(definitions).length}</Badge></div>
+            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search nodes" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="border-input bg-background pl-9 shadow-none" /></div>
           </div>
           <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
             {grouped.map(([group, items]) => (
@@ -311,7 +311,7 @@ function FlowEditor() {
                   {items.map(([type, definition]) => {
                     const Icon = icons[type] ?? Braces;
                     return (
-                      <button key={type} type="button" draggable onDragStart={(event) => event.dataTransfer.setData("application/mini-interaction-node", type)} onClick={() => addNode(type)} className="flex items-center gap-3 rounded-xl border border-transparent bg-transparent p-2.5 text-left transition hover:border-border hover:bg-primary/10">
+                      <button key={type} type="button" draggable onDragStart={(event) => event.dataTransfer.setData("application/mini-interaction-node", type)} onClick={() => addNode(type)} className="flex items-center gap-3 rounded-lg border border-transparent bg-transparent p-2.5 text-left transition hover:border-border hover:bg-accent">
                         <span className={cn("builder-node-icon", definition.category)}><Icon className="size-4" /></span>
                         <span className="min-w-0"><strong className="block text-xs">{definition.title}</strong><small className="block truncate text-[10px] text-muted-foreground">{definition.description}</small></span>
                         <Plus className="ml-auto size-4 text-muted-foreground" />
@@ -324,7 +324,7 @@ function FlowEditor() {
           </ScrollArea>
         </aside>
 
-        <main className="relative min-h-[420px] min-w-0">
+        <main className="order-first relative min-h-[360px] min-w-0 lg:order-none lg:min-h-[420px]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -337,17 +337,18 @@ function FlowEditor() {
             isValidConnection={(connection) => connection.source !== connection.target}
             deleteKeyCode={["Backspace", "Delete"]}
             preventScrolling={desktopCanvas}
+            panOnDrag={desktopCanvas}
             fitView
             proOptions={{ hideAttribution: false }}
           >
-            <Background gap={22} size={1} color="rgba(244,239,232,.1)" />
+            <Background gap={22} size={1} color="rgba(255,255,255,.11)" />
             <Controls />
-            <MiniMap pannable zoomable nodeColor="#a66a3d" maskColor="rgba(11,8,6,.72)" />
+            <MiniMap pannable zoomable nodeColor="#d8d8d5" maskColor="rgba(20,20,20,.72)" />
           </ReactFlow>
-          <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-border bg-card/90 px-4 py-2 text-xs text-muted-foreground shadow-lg backdrop-blur">Drag nodes, connect outputs to inputs, then select a node to edit it. Delete removes selection.</div>
+          <div className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full border border-border bg-card/95 px-4 py-2 text-xs text-muted-foreground shadow-sm sm:block">Drag nodes, connect outputs to inputs, then select a node to edit it. Delete removes selection.</div>
         </main>
 
-        <aside className="flex max-h-96 min-h-0 border-l border-border bg-sidebar lg:max-h-none lg:flex-col">
+        <aside className="order-3 flex max-h-96 min-h-0 flex-col border-l border-sidebar-border bg-sidebar lg:order-none lg:max-h-none">
           <div className="p-4 pb-3">
             <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Properties</div>
             <h2 className="text-base font-semibold">Inspector</h2>
@@ -355,7 +356,7 @@ function FlowEditor() {
           <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
             {selectedNode && selectedDefinition ? (
               <div className="grid gap-4">
-                <Card className="border-primary/20 bg-primary/10 py-3">
+                <Card className="border-border bg-accent/50 py-3 shadow-none">
                   <CardContent className="flex items-center gap-3 px-3 py-0">
                     <span className={cn("builder-node-icon", selectedDefinition.category)}>{(() => { const Icon = icons[(selectedNode.data as any).nodeType] ?? Braces; return <Icon className="size-4" />; })()}</span>
                     <div><strong className="text-sm">{selectedDefinition.title}</strong><p className="text-xs text-muted-foreground">{selectedDefinition.description}</p></div>
@@ -379,14 +380,14 @@ function FlowEditor() {
                 <Button variant="destructive" onClick={deleteSelected}><Trash2 /> Delete node</Button>
               </div>
             ) : (
-              <div className="grid place-items-center rounded-2xl border border-dashed border-border py-16 text-center">
+              <div className="grid place-items-center rounded-xl border border-dashed border-input bg-card py-16 text-center">
                 <div><MousePointerClick className="mx-auto mb-4 size-8 text-primary" /><strong className="text-sm">Select a node</strong><p className="mt-1 px-6 text-xs text-muted-foreground">Its configuration will appear here.</p></div>
               </div>
             )}
             <Separator className="my-5" />
-            <Card className="py-3">
+            <Card className="border-border bg-card py-3 shadow-none">
               <CardHeader className="px-3 py-0"><CardTitle className="text-sm">Generated command preview</CardTitle></CardHeader>
-              <CardContent className="px-3 pb-0"><pre className="max-h-64 w-[260px] max-w-full overflow-auto whitespace-pre rounded-lg bg-background p-3 text-[10px] leading-relaxed text-muted-foreground">{generated}</pre></CardContent>
+              <CardContent className="px-3 pb-0"><pre className="max-h-64 w-[260px] max-w-full overflow-auto whitespace-pre rounded-lg border border-border bg-muted p-3 text-[10px] leading-relaxed text-muted-foreground">{generated}</pre></CardContent>
             </Card>
           </ScrollArea>
         </aside>
