@@ -150,7 +150,7 @@ function BuilderNodeView({ data, selected }: any) {
   const Icon = icons[data.nodeType] ?? Braces;
   const firstKey = definition.fields[0]?.key;
   const preview = firstKey ? data.config?.[firstKey] : "";
-  const outputTop = (index: number) => definition.outputs.length === 1 ? "50%" : `${96 + index * 19}px`;
+  const outputTop = (index: number) => definition.outputs.length === 1 ? "50%" : `${102 + index * 19}px`;
   return (
     <div className={cn("builder-node", selected && "selected")} data-category={definition.category}>
       {definition.inputs.map((input) => <Handle key={input} id={input} type="target" position={Position.Left} className="builder-node-port" />)}
@@ -251,6 +251,7 @@ function FlowEditor() {
     setEdges(fresh.edges);
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(LEGACY_STORAGE_KEY);
+    window.setTimeout(() => fitView({ padding: 0.24, maxZoom: 1, duration: 500 }), 50);
     toast.success("Flow reset");
   }
 
@@ -298,7 +299,7 @@ function FlowEditor() {
             <ChevronRight className="size-3" />
             <span>production</span>
             <ChevronRight className="size-3" />
-            <Input value={flowName} onChange={(event) => setFlowName(event.target.value)} className="railway-flow-name h-6 w-40 border-transparent bg-transparent px-0 text-xs font-semibold shadow-none focus-visible:ring-1" aria-label="Flow name" />
+            <Input id="flow-name" name="flow-name" value={flowName} onChange={(event) => setFlowName(event.target.value)} className="railway-flow-name h-6 w-40 border-transparent bg-transparent px-0 text-xs font-semibold shadow-none focus-visible:ring-1" aria-label="Flow name" />
           </nav>
         </div>
         <nav className="railway-nav" aria-label="Builder views">
@@ -318,7 +319,7 @@ function FlowEditor() {
         <aside className="railway-panel railway-library order-2 flex max-h-80 min-h-0 flex-col border-r lg:order-none lg:max-h-none">
           <div className="p-4 pb-3">
             <div className="mb-3 flex items-center justify-between"><span className="railway-panel-kicker">Create service</span><Badge variant="secondary" className="railway-count-badge">{Object.keys(definitions).length}</Badge></div>
-            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search services" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="railway-input pl-9 shadow-none" /></div>
+            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input id="service-search" name="service-search" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search services" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="railway-input pl-9 shadow-none" /></div>
           </div>
           <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
             {grouped.map(([group, items]) => (

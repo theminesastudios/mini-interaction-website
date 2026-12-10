@@ -485,15 +485,15 @@
 .builder-node-footer { display: flex; align-items: center; gap: 6px; margin-top: 9px; color: #868593; font-size: 12px; line-height: 16px; }
 .builder-node-footer span:last-child { margin-left: auto; overflow: hidden; color: #535260; text-overflow: ellipsis; white-space: nowrap; }
 .builder-node-port, .react-flow__handle {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border: 1px solid #7156aa;
   background: #0d0c14;
   transition: background 300ms cubic-bezier(0.22,1,0.36,1), border-color 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1);
 }
 .builder-node-port:hover, .react-flow__handle:hover { border-color: #bf92ec; background: #a667e4; transform: scale(1.15); }
-.react-flow__handle-left { left: -5px; }
-.react-flow__handle-right { right: -5px; }
+.react-flow__handle-left { left: -6px; }
+.react-flow__handle-right { right: -6px; }
 
 @media (prefers-reduced-motion: reduce) {
   .railway-library-item, .builder-node, .react-flow__edge.animated .react-flow__edge-path, .railway-nav button, .railway-builder button[data-variant="outline"] { animation: none; transition-duration: 1ms; }
