@@ -306,11 +306,11 @@ function FlowEditor() {
           <button type="button" onClick={() => copyText(generated, "TypeScript copied")}>TypeScript</button>
         </nav>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="railway-status-badge"><span className="railway-status-dot" /> Local prototype</Badge>
+          <Badge variant="outline" className="railway-status-badge hidden xl:inline-flex"><span className="railway-status-dot" /> Local prototype</Badge>
           <Button variant="outline" size="sm" onClick={resetFlow}><RotateCcw /> Reset</Button>
           <Button variant="outline" size="sm" onClick={saveFlow}><Save /> Save</Button>
           <Button variant="outline" size="sm" onClick={exportFlow}><Download /> Export</Button>
-          <Button size="sm" className="railway-primary-action" onClick={() => copyText(generated, "TypeScript copied")}><ClipboardCopy /> Copy TypeScript</Button>
+          <Button size="sm" className="railway-primary-action" onClick={() => copyText(generated, "TypeScript copied")}><ClipboardCopy /> <span className="hidden xl:inline">Copy TypeScript</span><span className="xl:hidden">Copy TS</span></Button>
         </div>
       </header>
 
