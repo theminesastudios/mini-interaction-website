@@ -397,13 +397,13 @@ function FlowEditor() {
               </div>
             ) : (
               <div className="railway-empty-state grid place-items-center rounded-lg border border-dashed py-16 text-center">
-                <div><MousePointerClick className="mx-auto mb-4 size-7" /><strong className="text-sm">Select a service</strong><p className="mt-1 px-6 text-xs text-muted-foreground">Configuration and status appear here.</p></div>
+                <div className="w-full min-w-0 px-4"><MousePointerClick className="mx-auto mb-4 block size-7" /><strong className="block text-sm">Select a service</strong><p className="mt-1 text-xs text-muted-foreground">Configuration and status appear here.</p></div>
               </div>
             )}
             <Separator className="my-5" />
             <Card className="railway-code-card py-3 shadow-none">
               <CardHeader className="px-3 py-0"><CardTitle className="flex items-center justify-between text-sm">Generated TypeScript<span className="railway-configured-badge">Live</span></CardTitle></CardHeader>
-              <CardContent className="px-3 pb-0"><pre className="railway-code-preview max-h-64 w-full max-w-full overflow-auto whitespace-pre rounded-md p-3 text-[10px] leading-relaxed">{generated}</pre></CardContent>
+              <CardContent className="px-3 pb-0"><pre className="railway-code-preview max-h-64 w-full max-w-full overflow-auto whitespace-pre-wrap break-words rounded-md p-3 text-[10px] leading-relaxed">{generated}</pre></CardContent>
             </Card>
           </ScrollArea>
         </aside>
