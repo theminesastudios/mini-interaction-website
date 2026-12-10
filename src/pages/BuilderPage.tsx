@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Background,
   Controls,
-  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   addEdge,
@@ -19,6 +18,7 @@ import "@xyflow/react/dist/style.css";
 import {
   ArrowLeft,
   Braces,
+  ChevronRight,
   ClipboardCopy,
   Database,
   Download,
@@ -150,19 +150,29 @@ function BuilderNodeView({ data, selected }: any) {
   const Icon = icons[data.nodeType] ?? Braces;
   const firstKey = definition.fields[0]?.key;
   const preview = firstKey ? data.config?.[firstKey] : "";
+  const outputTop = (index: number) => definition.outputs.length === 1 ? "50%" : `${102 + index * 19}px`;
   return (
-    <div className={cn("builder-node", selected && "selected")}>
-      {definition.inputs.map((input) => <Handle key={input} id={input} type="target" position={Position.Left} />)}
-      <div className="builder-node-header">
+    <div className={cn("builder-node", selected && "selected")} data-category={definition.category}>
+      {definition.inputs.map((input) => <Handle key={input} id={input} type="target" position={Position.Left} className="builder-node-port" />)}
+      <div className="builder-node-service">
         <span className={cn("builder-node-icon", definition.category)}><Icon className="size-4" /></span>
-        <span className="min-w-0"><strong className="block truncate text-xs">{data.title}</strong><small className="text-[10px] uppercase tracking-wide text-muted-foreground">{definition.group}</small></span>
+        <span className="builder-node-meta">
+          <span className="builder-node-title-row"><strong>{data.title}</strong><span className="builder-node-live-dot" /></span>
+          <small>{definition.group} · local service</small>
+        </span>
       </div>
-      <div className="builder-node-body">
-        {data.description}
-        {preview && <div className="builder-node-preview">{String(preview)}</div>}
+      <div className="builder-node-config">
+        <span>{firstKey ?? "config"}</span>
+        <strong>{preview ? String(preview) : "Not configured"}</strong>
       </div>
+      {definition.outputs.length > 1 && (
+        <div className="builder-node-outputs">
+          {definition.outputs.map((output) => <span key={output}>{output}</span>)}
+        </div>
+      )}
+      <div className="builder-node-footer"><span className="builder-node-status-dot" /><span>{selected ? "Selected" : "Ready"}</span><span>{definition.category}</span></div>
       {definition.outputs.map((output, index) => (
-        <Handle key={output} id={output} type="source" position={Position.Right} style={{ top: definition.outputs.length === 1 ? "50%" : `${38 + index * 42}%` }} />
+        <Handle key={output} id={output} type="source" position={Position.Right} className="builder-node-port" style={{ top: outputTop(index) }} />
       ))}
     </div>
   );
@@ -197,12 +207,12 @@ function FlowEditor() {
     setNodes((current) => {
       const pane = document.querySelector(".react-flow")?.getBoundingClientRect();
       const fallback = screenToFlowPosition({ x: (pane?.left ?? 0) + (pane?.width ?? window.innerWidth) / 2, y: (pane?.top ?? 0) + (pane?.height ?? window.innerHeight) / 2 });
-      const rightEdge = Math.max(...current.map((item) => item.position.x + 230), fallback.x - 115);
+      const rightEdge = current.length ? Math.max(...current.map((item) => item.position.x + 240), fallback.x - 120) : fallback.x - 120;
       const candidate = position ?? { x: rightEdge + 90, y: fallback.y - 55 };
       const node = nodeFromDefinition(id, type, candidate);
       return [...current.map((item) => ({ ...item, selected: false })), { ...node, selected: true }];
     });
-    window.setTimeout(() => fitView({ nodes: [{ id }], padding: 0.35, duration: 200 }), 50);
+    window.setTimeout(() => fitView({ nodes: [{ id }], padding: 0.5, maxZoom: 1, duration: 500 }), 50);
     toast.success(`${definitions[type].title} added`);
   }, [screenToFlowPosition, fitView]);
 
@@ -225,7 +235,7 @@ function FlowEditor() {
     if (!selectedNode) return;
     setNodes((current) => current.filter((node) => node.id !== selectedNode.id));
     setEdges((current) => current.filter((edge) => edge.source !== selectedNode.id && edge.target !== selectedNode.id));
-    toast.success("Node deleted");
+    toast.success("Service deleted");
   }
 
   function saveFlow() {
@@ -241,6 +251,7 @@ function FlowEditor() {
     setEdges(fresh.edges);
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(LEGACY_STORAGE_KEY);
+    window.setTimeout(() => fitView({ padding: 0.24, maxZoom: 1, duration: 500 }), 50);
     toast.success("Flow reset");
   }
 
@@ -278,43 +289,50 @@ function FlowEditor() {
   }, [libraryQuery]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
-      <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Button asChild variant="ghost" size="icon" className="rounded-md hover:bg-accent" aria-label="Back to documentation"><a href="#/docs/overview"><ArrowLeft className="size-5" /></a></Button>
-          <img src="/assets/mini-interaction.svg" alt="" className="h-5 w-auto shrink-0" />
-          <div className="min-w-0">
-            <Input value={flowName} onChange={(event) => setFlowName(event.target.value)} className="h-7 w-52 border-transparent bg-transparent px-0 text-[13px] font-semibold shadow-none focus-visible:ring-1" />
-            <p className="text-[11px] text-muted-foreground">Visual HTTP interaction builder</p>
-          </div>
+    <div className="railway-builder flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
+      <header className="railway-topbar flex min-h-13 flex-wrap items-center justify-between gap-3 px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Button asChild variant="ghost" size="icon-sm" className="railway-icon-button" aria-label="Back to documentation"><a href="#/docs/overview"><ArrowLeft className="size-4" /></a></Button>
+          <img src="/assets/mini-interaction.svg" alt="" className="h-4 w-auto shrink-0 opacity-90" />
+          <nav className="railway-breadcrumb" aria-label="Project">
+            <span>mini-interactions</span>
+            <ChevronRight className="size-3" />
+            <span>production</span>
+            <ChevronRight className="size-3" />
+            <Input id="flow-name" name="flow-name" value={flowName} onChange={(event) => setFlowName(event.target.value)} className="railway-flow-name h-6 w-40 border-transparent bg-transparent px-0 text-xs font-semibold shadow-none focus-visible:ring-1" aria-label="Flow name" />
+          </nav>
         </div>
+        <nav className="railway-nav" aria-label="Builder views">
+          <button type="button" className="active" onClick={() => fitView({ padding: 0.24, duration: 500 })}>Architecture</button>
+          <button type="button" onClick={() => copyText(generated, "TypeScript copied")}>TypeScript</button>
+        </nav>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="border-border bg-card text-muted-foreground"><span className="mr-1 size-1.5 rounded-full bg-muted-foreground/60" /> Local prototype</Badge>
+          <Badge variant="outline" className="railway-status-badge hidden xl:inline-flex"><span className="railway-status-dot" /> Local prototype</Badge>
           <Button variant="outline" size="sm" onClick={resetFlow}><RotateCcw /> Reset</Button>
           <Button variant="outline" size="sm" onClick={saveFlow}><Save /> Save</Button>
-          <Button variant="outline" size="sm" onClick={exportFlow}><Download /> Export JSON</Button>
-          <Button size="sm" onClick={() => copyText(generated, "TypeScript copied")}><ClipboardCopy /> Copy TypeScript</Button>
+          <Button variant="outline" size="sm" onClick={exportFlow}><Download /> Export</Button>
+          <Button size="sm" className="railway-primary-action" onClick={() => copyText(generated, "TypeScript copied")}><ClipboardCopy /> <span className="hidden xl:inline">Copy TypeScript</span><span className="xl:hidden">Copy TS</span></Button>
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[280px_minmax(0,1fr)_320px]">
-        <aside className="order-2 flex max-h-80 min-h-0 flex-col border-r border-sidebar-border bg-sidebar lg:order-none lg:max-h-none">
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[288px_minmax(0,1fr)_344px]">
+        <aside className="railway-panel railway-library order-2 flex max-h-80 min-h-0 flex-col border-r lg:order-none lg:max-h-none">
           <div className="p-4 pb-3">
-            <div className="mb-3 flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Library</span><Badge variant="secondary" className="bg-secondary text-muted-foreground">{Object.keys(definitions).length}</Badge></div>
-            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search nodes" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="border-input bg-background pl-9 shadow-none" /></div>
+            <div className="mb-3 flex items-center justify-between"><span className="railway-panel-kicker">Create service</span><Badge variant="secondary" className="railway-count-badge">{Object.keys(definitions).length}</Badge></div>
+            <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input id="service-search" name="service-search" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="Search services" autoCorrect="off" autoCapitalize="none" spellCheck={false} className="railway-input pl-9 shadow-none" /></div>
           </div>
           <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
             {grouped.map(([group, items]) => (
               <div key={group} className="mb-5">
-                <h2 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{group}</h2>
+                <h2 className="railway-panel-kicker mb-2">{group}</h2>
                 <div className="grid gap-2">
                   {items.map(([type, definition]) => {
                     const Icon = icons[type] ?? Braces;
                     return (
-                      <button key={type} type="button" draggable onDragStart={(event) => event.dataTransfer.setData("application/mini-interaction-node", type)} onClick={() => addNode(type)} className="flex items-center gap-3 rounded-lg border border-transparent bg-transparent p-2.5 text-left transition hover:border-border hover:bg-accent">
+                      <button key={type} type="button" draggable onDragStart={(event) => event.dataTransfer.setData("application/mini-interaction-node", type)} onClick={() => addNode(type)} className="railway-library-item">
                         <span className={cn("builder-node-icon", definition.category)}><Icon className="size-4" /></span>
                         <span className="min-w-0"><strong className="block text-xs">{definition.title}</strong><small className="block truncate text-[10px] text-muted-foreground">{definition.description}</small></span>
-                        <Plus className="ml-auto size-4 text-muted-foreground" />
+                        <Plus className="ml-auto size-3.5 text-muted-foreground" />
                       </button>
                     );
                   })}
@@ -324,7 +342,7 @@ function FlowEditor() {
           </ScrollArea>
         </aside>
 
-        <main className="order-first relative min-h-[360px] min-w-0 lg:order-none lg:min-h-[420px]">
+        <main className="railway-canvas-shell order-first relative min-h-[360px] min-w-0 lg:order-none lg:min-h-[420px]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -341,25 +359,24 @@ function FlowEditor() {
             fitView
             proOptions={{ hideAttribution: false }}
           >
-            <Background gap={22} size={1} color="rgba(255,255,255,.11)" />
-            <Controls />
-            <MiniMap pannable zoomable nodeColor="#d8d8d5" maskColor="rgba(20,20,20,.72)" />
+            <Background gap={24} size={1.2} color="rgba(255,255,255,.075)" />
+            <Controls showInteractive={false} />
           </ReactFlow>
-          <div className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full border border-border bg-card/95 px-4 py-2 text-xs text-muted-foreground shadow-sm sm:block">Drag nodes, connect outputs to inputs, then select a node to edit it. Delete removes selection.</div>
+          <div className="railway-canvas-hint pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 px-4 py-2 text-xs sm:block">Drag services onto the canvas, connect outputs to inputs, then select a service to configure it.</div>
         </main>
 
-        <aside className="order-3 flex max-h-96 min-h-0 flex-col border-l border-sidebar-border bg-sidebar lg:order-none lg:max-h-none">
+        <aside className="railway-panel railway-inspector order-3 flex max-h-96 min-h-0 flex-col border-l lg:order-none lg:max-h-none">
           <div className="p-4 pb-3">
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Properties</div>
-            <h2 className="text-base font-semibold">Inspector</h2>
+            <div className="railway-panel-kicker">Service details</div>
+            <h2 className="text-base font-semibold tracking-[-0.01em]">Inspector</h2>
           </div>
           <ScrollArea className="min-h-0 flex-1 px-4 pb-4">
             {selectedNode && selectedDefinition ? (
               <div className="grid gap-4">
-                <Card className="border-border bg-accent/50 py-3 shadow-none">
+                <Card className="railway-node-summary py-3 shadow-none">
                   <CardContent className="flex items-center gap-3 px-3 py-0">
                     <span className={cn("builder-node-icon", selectedDefinition.category)}>{(() => { const Icon = icons[(selectedNode.data as any).nodeType] ?? Braces; return <Icon className="size-4" />; })()}</span>
-                    <div><strong className="text-sm">{selectedDefinition.title}</strong><p className="text-xs text-muted-foreground">{selectedDefinition.description}</p></div>
+                    <div className="min-w-0"><div className="flex items-center gap-2"><strong className="truncate text-sm">{selectedDefinition.title}</strong><span className="railway-configured-badge">Configured</span></div><p className="mt-0.5 text-xs text-muted-foreground">{selectedDefinition.description}</p></div>
                   </CardContent>
                 </Card>
                 {selectedDefinition.fields.map((field) => {
@@ -377,17 +394,17 @@ function FlowEditor() {
                     </div>
                   );
                 })}
-                <Button variant="destructive" onClick={deleteSelected}><Trash2 /> Delete node</Button>
+                <Button variant="destructive" size="sm" onClick={deleteSelected}><Trash2 /> Delete service</Button>
               </div>
             ) : (
-              <div className="grid place-items-center rounded-xl border border-dashed border-input bg-card py-16 text-center">
-                <div><MousePointerClick className="mx-auto mb-4 size-8 text-primary" /><strong className="text-sm">Select a node</strong><p className="mt-1 px-6 text-xs text-muted-foreground">Its configuration will appear here.</p></div>
+              <div className="railway-empty-state grid place-items-center rounded-lg border border-dashed py-16 text-center">
+                <div className="w-full min-w-0 px-4"><MousePointerClick className="mx-auto mb-4 block size-7" /><strong className="block text-sm">Select a service</strong><p className="mt-1 text-xs text-muted-foreground">Configuration and status appear here.</p></div>
               </div>
             )}
             <Separator className="my-5" />
-            <Card className="border-border bg-card py-3 shadow-none">
-              <CardHeader className="px-3 py-0"><CardTitle className="text-sm">Generated command preview</CardTitle></CardHeader>
-              <CardContent className="px-3 pb-0"><pre className="max-h-64 w-[260px] max-w-full overflow-auto whitespace-pre rounded-lg border border-border bg-muted p-3 text-[10px] leading-relaxed text-muted-foreground">{generated}</pre></CardContent>
+            <Card className="railway-code-card py-3 shadow-none">
+              <CardHeader className="px-3 py-0"><CardTitle className="flex items-center justify-between text-sm">Generated TypeScript<span className="railway-configured-badge">Live</span></CardTitle></CardHeader>
+              <CardContent className="px-3 pb-0"><pre className="railway-code-preview max-h-64 w-full max-w-full overflow-auto whitespace-pre-wrap break-words rounded-md p-3 text-[10px] leading-relaxed">{generated}</pre></CardContent>
             </Card>
           </ScrollArea>
         </aside>
