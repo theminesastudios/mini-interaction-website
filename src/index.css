@@ -236,40 +236,268 @@
 }
 .docs-hero > div { position: relative; }
 
-/* React Flow builder theme. */
+/* Railway-inspired builder theme. Colors are sampled from Railway's dark product palette. */
+.railway-builder {
+  --background: #0d0c14;
+  --foreground: #f7f7f8;
+  --card: #13111c;
+  --card-foreground: #f7f7f8;
+  --popover: #181622;
+  --popover-foreground: #f7f7f8;
+  --primary: #7156aa;
+  --primary-foreground: #ffffff;
+  --secondary: #1c1a28;
+  --secondary-foreground: #c4c4ca;
+  --muted: #181622;
+  --muted-foreground: #868593;
+  --accent: #1e132a;
+  --accent-foreground: #f7f7f8;
+  --destructive: #ff6b5f;
+  --border: #33323e;
+  --input: #33323e;
+  --ring: #a667e4;
+  --sidebar: #13111c;
+  --sidebar-foreground: #f7f7f8;
+  --sidebar-primary: #7156aa;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1c1a28;
+  --sidebar-accent-foreground: #f7f7f8;
+  --sidebar-border: #26243d;
+  --sidebar-ring: #a667e4;
+  background: #0d0c14;
+  color: #f7f7f8;
+  font-variant-numeric: tabular-nums;
+}
+.railway-topbar {
+  min-height: 52px;
+  border-bottom: 1px solid #26243d;
+  background: #100f13;
+}
+.railway-icon-button { color: #868593; }
+.railway-icon-button:hover { color: #f7f7f8; background: #1c1a28; }
+.railway-breadcrumb { display: flex; min-width: 0; align-items: center; gap: 6px; color: #868593; font-size: 12px; line-height: 16px; }
+.railway-breadcrumb > span:first-child { color: #c4c4ca; font-weight: 600; }
+.railway-breadcrumb svg { flex: 0 0 auto; color: #535260; }
+.railway-flow-name { width: 150px; color: #f7f7f8; caret-color: #a667e4; }
+.railway-nav { display: flex; align-items: center; gap: 4px; }
+.railway-nav button {
+  position: relative;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #868593;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color 300ms cubic-bezier(0.22,1,0.36,1), background 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.railway-nav button:hover { color: #f7f7f8; background: #181622; }
+.railway-nav button.active { color: #f7f7f8; }
+.railway-nav button.active::after { content: ""; position: absolute; right: 10px; bottom: -10px; left: 10px; height: 2px; border-radius: 2px; background: #a667e4; }
+.railway-status-badge {
+  height: 26px;
+  gap: 6px;
+  border-color: #33323e !important;
+  background: #13111c !important;
+  color: #868593 !important;
+  font-size: 12px;
+  font-weight: 500;
+}
+.railway-status-dot, .builder-node-status-dot, .builder-node-live-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+  background: #a667e4;
+}
+.railway-status-dot { width: 7px; height: 7px; }
+.builder-node-status-dot, .builder-node-live-dot { width: 6px; height: 6px; }
+.railway-builder button[data-variant="outline"] {
+  border-color: #33323e;
+  background: #13111c;
+  color: #c4c4ca;
+  transition: background 300ms cubic-bezier(0.22,1,0.36,1), border-color 300ms cubic-bezier(0.22,1,0.36,1), color 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.railway-builder button[data-variant="outline"]:hover { border-color: #59497a; background: #181622; color: #f7f7f8; }
+.railway-primary-action, .railway-builder .railway-primary-action {
+  border-color: rgba(166,103,228,.38) !important;
+  background: #7156aa !important;
+  color: #fff !important;
+}
+.railway-primary-action:hover { background: #a05fcf !important; }
+.railway-panel { border-color: #26243d !important; background: #13111c; }
+.railway-panel-kicker { color: #868593; font-size: 12px; font-weight: 650; letter-spacing: .08em; line-height: 16px; text-transform: uppercase; }
+.railway-count-badge { border: 1px solid #33323e; background: #181622 !important; color: #868593 !important; font-size: 12px; }
+.railway-input, .railway-panel input:not(.railway-flow-name), .railway-panel textarea, .railway-panel [data-slot="select-trigger"] {
+  border-color: #33323e !important;
+  background: #0d0c14 !important;
+  color: #f7f7f8 !important;
+  transition: border-color 300ms cubic-bezier(0.22,1,0.36,1), box-shadow 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.railway-input:focus-visible, .railway-panel input:not(.railway-flow-name):focus-visible, .railway-panel textarea:focus-visible, .railway-panel [data-slot="select-trigger"]:focus-visible {
+  border-color: #a667e4 !important;
+  box-shadow: 0 0 0 3px rgba(166,103,228,.16) !important;
+}
+.railway-panel input::placeholder, .railway-panel textarea::placeholder { color: #535260; }
+.railway-panel label { color: #c4c4ca; font-size: 12px; font-weight: 600; }
+.railway-library-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  padding: 8px;
+  text-align: left;
+  transition: transform 300ms cubic-bezier(0.22,1,0.36,1), border-color 300ms cubic-bezier(0.22,1,0.36,1), background 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.railway-library-item:hover { border-color: #59497a; background: #181622; transform: translateY(-1px); }
+.railway-library-item:active { transform: translateY(0) scale(.98); }
+.railway-library-item:focus-visible { outline: 2px solid #a667e4; outline-offset: 2px; }
+.railway-canvas-shell { background: #0d0c14; }
+.railway-canvas-hint {
+  max-width: calc(100% - 32px);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px;
+  background: rgba(19,17,28,.92);
+  color: #868593;
+  box-shadow: 0 12px 32px rgba(0,0,0,.32);
+  backdrop-filter: blur(12px);
+}
+.railway-node-summary, .railway-code-card {
+  border-color: #33323e !important;
+  border-radius: 8px !important;
+  background: #181622 !important;
+}
+.railway-configured-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  border: 1px solid rgba(166,103,228,.34);
+  border-radius: 4px;
+  background: #1e132a;
+  padding: 0 5px;
+  color: #bf92ec;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.railway-empty-state { border-color: #33323e !important; background: #181622; color: #c4c4ca; }
+.railway-empty-state svg { color: #a667e4; }
+.railway-code-preview {
+  border: 1px solid #33323e;
+  background: #0d0c14;
+  color: #c4c4ca;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.railway-panel hr { background: #26243d; }
+
 .react-flow {
-  --xy-background-color: #141414;
-  --xy-edge-stroke: #777777;
+  --xy-background-color: #0d0c14;
+  --xy-edge-stroke: #5e5c86;
   --xy-edge-stroke-width: 1.5;
-  --xy-connectionline-stroke: #f3f3f1;
-  --xy-handle-background-color: #f3f3f1;
-  --xy-handle-border-color: #141414;
-  background: #141414;
+  --xy-connectionline-stroke: #a667e4;
+  --xy-handle-background-color: #0d0c14;
+  --xy-handle-border-color: #7156aa;
+  background: #0d0c14;
 }
-.react-flow__background { background: #141414; }
-.react-flow__controls { overflow: hidden; border: 1px solid #343434; border-radius: 9px; background: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
-.react-flow__controls-button { border-bottom: 1px solid #303030; background: #1f1f1f; color: #e8e8e5; }
-.react-flow__controls-button:hover { background: #292929; }
-.react-flow__minimap { overflow: hidden; border: 1px solid #343434; border-radius: 9px; background: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
-.react-flow__attribution { background: transparent; color: #666; }
-.builder-node {
-  width: 230px;
+.react-flow__background { background: #0d0c14; }
+.react-flow__pane { cursor: grab; }
+.react-flow__pane:active { cursor: grabbing; }
+.react-flow__edge-path { stroke: #5e5c86; stroke-width: 1.5; }
+.react-flow__edge.selected .react-flow__edge-path { stroke: #a667e4; stroke-width: 2; }
+.react-flow__edge.animated .react-flow__edge-path { stroke-dasharray: 5 7; animation: railway-edge-flow 900ms linear infinite; }
+.react-flow__connectionline, .react-flow__connection-path { stroke: #a667e4 !important; stroke-width: 1.5; }
+@keyframes railway-edge-flow { to { stroke-dashoffset: -12; } }
+.react-flow__controls {
   overflow: hidden;
-  border: 1px solid #363636;
-  border-radius: 11px;
-  background: #1f1f1f;
-  box-shadow: 0 1px 2px rgba(0,0,0,.28), 0 10px 28px rgba(0,0,0,.24);
-  color: #f3f3f1;
+  width: 28px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 8px;
+  background: #13111c;
+  box-shadow: 0 12px 28px rgba(0,0,0,.32);
 }
-.builder-node.selected { border-color: #d8d8d5; box-shadow: 0 0 0 2px rgba(255,255,255,.12), 0 10px 28px rgba(0,0,0,.28); }
-.builder-node-header { display: flex; align-items: center; gap: 9px; padding: 10px; border-bottom: 1px solid #303030; background: #222222; }
-.builder-node-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: #f0f0ed; background: #333333; }
-.builder-node-icon.logic { color: #a9c8f5; background: #263241; }
-.builder-node-icon.data { color: #aad8b6; background: #23362a; }
-.builder-node-icon.discord { color: #bbc5f5; background: #2d3348; }
-.builder-node-body { padding: 10px; color: #909090; font-size: 11px; line-height: 1.45; }
-.builder-node-preview { margin-top: 7px; padding: 6px 7px; overflow: hidden; border: 1px solid #343434; border-radius: 6px; background: #181818; color: #d8d8d5; font-family: ui-monospace,monospace; white-space: nowrap; text-overflow: ellipsis; }
-.react-flow__handle { width: 9px; height: 9px; border-width: 2px; }
+.react-flow__controls-button {
+  width: 26px;
+  height: 26px;
+  border-bottom: 1px solid #26243d;
+  background: #13111c;
+  color: #868593;
+  transition: background 300ms cubic-bezier(0.22,1,0.36,1), color 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.react-flow__controls-button:hover { background: #1c1a28; color: #f7f7f8; }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__attribution { background: transparent; color: #535260; }
+.builder-node {
+  width: 240px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 10px;
+  background: #13111c;
+  box-shadow: 0 14px 36px rgba(0,0,0,.34);
+  color: #f7f7f8;
+  padding: 10px;
+  transition: border-color 300ms cubic-bezier(0.22,1,0.36,1), box-shadow 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.builder-node:hover { border-color: rgba(166,103,228,.44); transform: translateY(-1px); }
+.builder-node.selected {
+  border-color: #a667e4;
+  box-shadow: 0 0 0 1px rgba(166,103,228,.32), 0 16px 40px rgba(0,0,0,.4);
+}
+.builder-node-service { display: flex; min-width: 0; align-items: center; gap: 9px; }
+.builder-node-meta { display: grid; min-width: 0; gap: 1px; }
+.builder-node-title-row { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.builder-node-title-row strong { overflow: hidden; color: #f7f7f8; font-size: 12px; font-weight: 650; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.builder-node-meta small { overflow: hidden; color: #868593; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.builder-node-live-dot { background: #42946e; }
+.builder-node-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 7px;
+  color: #c4c4ca;
+  background: #26243d;
+}
+.builder-node-icon.trigger { border-color: rgba(166,103,228,.34); color: #bf92ec; background: #1e132a; }
+.builder-node-icon.logic { color: #c4c4ca; background: #252134; }
+.builder-node-icon.data { color: #c4c4ca; background: #1a1929; }
+.builder-node-icon.discord { color: #c4c4ca; background: #221228; }
+.builder-node-config {
+  display: grid;
+  grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr);
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 7px;
+  background: #0d0c14;
+  padding: 7px 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.builder-node-config > span { overflow: hidden; color: #535260; text-overflow: ellipsis; white-space: nowrap; }
+.builder-node-config > strong { overflow: hidden; color: #c4c4ca; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 500; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.builder-node-outputs { display: grid; gap: 3px; margin-top: 8px; color: #868593; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 16px; text-align: right; }
+.builder-node-footer { display: flex; align-items: center; gap: 6px; margin-top: 9px; color: #868593; font-size: 12px; line-height: 16px; }
+.builder-node-footer span:last-child { margin-left: auto; overflow: hidden; color: #535260; text-overflow: ellipsis; white-space: nowrap; }
+.builder-node-port, .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #7156aa;
+  background: #0d0c14;
+  transition: background 300ms cubic-bezier(0.22,1,0.36,1), border-color 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1);
+}
+.builder-node-port:hover, .react-flow__handle:hover { border-color: #bf92ec; background: #a667e4; transform: scale(1.15); }
+.react-flow__handle-left { left: -5px; }
+.react-flow__handle-right { right: -5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .railway-library-item, .builder-node, .react-flow__edge.animated .react-flow__edge-path, .railway-nav button, .railway-builder button[data-variant="outline"] { animation: none; transition-duration: 1ms; }
+}
 
 @media (max-width: 1023px) {
   .react-flow .react-flow__pane { touch-action: pan-y; }
