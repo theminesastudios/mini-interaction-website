@@ -1,4 +1,8 @@
 node_modules
 dist
-.env
+.next
+.vercel
+.env*
+!.env.example
+coverage
 .DS_Store

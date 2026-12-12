@@ -1,0 +1,23 @@
+{
+  "name": "mini-bot-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mini-bots/command-schema": "0.1.0",
+    "discord-api-types": "^0.38.32",
+    "mini-interactions": "^0.20.0",
+    "mongodb": "^7.10.0",
+    "@vercel/functions": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
