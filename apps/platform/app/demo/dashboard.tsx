@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Bot, ChevronsUpDown, Ellipsis, ExternalLink, KeyRound, LayoutGrid, Plus, Rocket, Search, Settings as SettingsIcon, Terminal } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, Card, Field, Input, StatusDot, Textarea } from "@/components/ui";
@@ -211,6 +211,14 @@ function Settings() {
 
 export function DemoDashboard() {
   const [tab, setTab] = useState<DemoTab>("Overview");
+  const mobileNavRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const nav = mobileNavRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && current) nav.scrollLeft = Math.max(0, current.offsetLeft - 12);
+  }, [tab]);
+
   const navItems = [
     { tab: "Overview" as DemoTab, icon: <LayoutGrid size={16} strokeWidth={1.8} /> },
     { tab: "Commands" as DemoTab, icon: <Terminal size={16} strokeWidth={1.8} /> },
@@ -220,7 +228,7 @@ export function DemoDashboard() {
   ];
 
   const nav = (mobile = false) => (
-    <nav className={mobile ? "flex gap-1 overflow-x-auto px-2 py-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden" : "grid gap-0.5 px-2 py-2"} aria-label="Demo bot sections">
+    <nav ref={mobile ? mobileNavRef : undefined} className={mobile ? "flex gap-1 overflow-x-auto px-2 py-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden" : "grid gap-0.5 px-2 py-2"} aria-label="Demo bot sections">
       {navItems.map((item) => {
         const current = tab === item.tab;
         return (

@@ -24,6 +24,7 @@ export function SettingsForm({ botId, initialName }: { botId: string; initialNam
     const message = response.ok ? "Saved. A redeploy was triggered when required." : result.error ?? "Save failed";
     if (response.ok && typeof body.name === "string") {
       setCurrentName(body.name);
+      window.dispatchEvent(new Event("mini-bot-bots-changed"));
       router.refresh();
     }
     setNotice(message);

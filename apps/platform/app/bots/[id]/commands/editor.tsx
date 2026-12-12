@@ -94,7 +94,13 @@ export function CommandsEditor({ botId }: { botId: string }) {
   async function remove() {
     if (!selected || !confirm(`Delete /${selected.name}?`)) return;
     const response = await fetch(`/api/bots/${botId}/commands/${selected.id}`, { method: "DELETE" });
-    toast(response.ok ? "Deleted and synced with Discord." : "Delete failed", response.ok ? "default" : "error");
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok && !body.deleted) {
+      toast(body.error ?? "Delete failed", "error");
+      return;
+    }
+    const message = body.sync?.synced === false ? "Deleted, but Discord sync failed. Retry shortly." : "Deleted and synced with Discord.";
+    toast(message, body.sync?.synced === false ? "error" : "default");
     setSelected(null);
     await load();
   }

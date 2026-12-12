@@ -50,7 +50,7 @@ export function DeploymentsList({ botId }: { botId: string }) {
               {deployment.url ? <a target="_blank" href={`https://${deployment.url.replace(/^https?:\/\//, "")}`}><ExternalLink size={15} /></a> : null}
             </div>
           );
-        }) : <div className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No deployments found.</div>}
+        }) : !error ? <div className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No deployments found.</div> : null}
       </div>
     </Card>
   );

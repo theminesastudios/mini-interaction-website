@@ -14,10 +14,15 @@ export function BotSwitcher() {
   const rootRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    void fetch("/api/bots")
-      .then((response) => response.ok ? response.json() : { bots: [] })
-      .then((data: { bots?: BotItem[] }) => setBots(data.bots ?? []))
-      .catch(() => setBots([]));
+    const load = () => {
+      void fetch("/api/bots")
+        .then((response) => response.ok ? response.json() : { bots: [] })
+        .then((data: { bots?: BotItem[] }) => setBots(data.bots ?? []))
+        .catch(() => setBots([]));
+    };
+    load();
+    window.addEventListener("mini-bot-bots-changed", load);
+    return () => window.removeEventListener("mini-bot-bots-changed", load);
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);

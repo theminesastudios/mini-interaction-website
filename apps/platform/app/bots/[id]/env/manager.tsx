@@ -109,7 +109,7 @@ export function EnvManager({ botId }: { botId: string }) {
                 <Button variant="ghost" aria-label={`Delete ${item.key}`} onClick={() => remove(item)}><Trash2 size={14} /></Button>
               </div>
             </div>
-          )) : <div className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No USER_* variables yet.</div>}
+          )) : !loadError ? <div className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No USER_* variables yet.</div> : null}
         </div>
       </Card>
     </div>
