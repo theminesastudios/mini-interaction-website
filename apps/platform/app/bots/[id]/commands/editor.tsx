@@ -372,7 +372,7 @@ function ComponentsEditor({ command, mutate }: { command: CommandDef; mutate: (f
           <StepsEditor steps={component.steps} onChange={(steps) => mutate((draft) => { draft.components![index].steps = steps; })} depth={1} />
         </div>
       ))}
-      <Button variant="secondary" onClick={() => mutate((draft) => { draft.components = [...(draft.components ?? []), { customId: "button1", steps: [defaultStep("reply")] }]; })}><Plus size={14} />Add handler</Button>
+      <Button variant="secondary" onClick={() => mutate((draft) => { draft.components = [...(draft.components ?? []), { customId: `button${(draft.components ?? []).length + 1}`, steps: [defaultStep("reply")] }]; })}><Plus size={14} />Add handler</Button>
     </div>
   );
 }
