@@ -25,8 +25,8 @@ export function encodeSession(user: SessionUser): string {
 export function decodeSession(value: string | undefined): SessionUser | null {
   if (!value) return null;
   const [payload, signature] = value.split(".");
-  if (!payload || !signature || !safeCompare(sign(payload), signature)) return null;
   try {
+    if (!payload || !signature || !safeCompare(sign(payload), signature)) return null;
     return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as SessionUser;
   } catch {
     return null;

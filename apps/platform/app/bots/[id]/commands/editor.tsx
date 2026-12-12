@@ -34,6 +34,7 @@ export function CommandsEditor({ botId }: { botId: string }) {
   const [commands, setCommands] = useState<CommandDef[]>([]);
   const [selected, setSelected] = useState<CommandDef | null>(null);
   const [notice, setNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -41,11 +42,19 @@ export function CommandsEditor({ botId }: { botId: string }) {
   }, [botId]);
 
   async function load() {
-    const response = await fetch(`/api/bots/${botId}/commands`);
-    if (!response.ok) return;
-    const body = await response.json() as { commands?: CommandDef[] };
-    setCommands(body.commands ?? []);
-    if (!selected && body.commands?.[0]) setSelected(body.commands[0]);
+    try {
+      const response = await fetch(`/api/bots/${botId}/commands`);
+      const body = await response.json().catch(() => ({})) as { commands?: CommandDef[]; error?: string };
+      if (!response.ok) {
+        setLoadError(body.error ?? "Commands could not be loaded");
+        return;
+      }
+      setLoadError("");
+      setCommands(body.commands ?? []);
+      if (!selected && body.commands?.[0]) setSelected(body.commands[0]);
+    } catch {
+      setLoadError("Commands could not be loaded");
+    }
   }
 
   function mutate(fn: (draft: CommandDef) => void) {
@@ -93,6 +102,7 @@ export function CommandsEditor({ botId }: { botId: string }) {
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
       <div className="grid content-start gap-4">
+        {loadError ? <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{loadError}</div> : null}
         <Card className="p-4">
           <div className="flex flex-wrap items-center gap-2">
             {commands.map((command) => (

@@ -11,6 +11,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     if (!bot.vercelProjectId) return errorJson(404, "Bot project not found");
     return Response.json({ deployments: await listDeployments(connection, bot.vercelProjectId) });
   } catch (error) {
+    if (error instanceof Error && error.message === "Bot not found") return errorJson(404, "Bot not found");
     return errorJson(502, redactedError(error));
   }
 }

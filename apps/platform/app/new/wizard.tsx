@@ -87,7 +87,7 @@ export function NewBotWizard() {
       <Card className="mt-6 p-5">
         <div className="grid gap-4">
           <Field label="Discord bot token" hint="Validated with Discord, then written directly as a sensitive Vercel environment variable. It is never stored in the platform database.">
-            <Input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder="Paste bot token" />
+            <Input type="password" autoComplete="off" data-1p-ignore="true" data-lpignore="true" value={token} onChange={(event) => setToken(event.target.value)} placeholder="Paste bot token" />
           </Field>
           {error ? <p className="text-sm text-red-700 dark:text-red-300">{error}</p> : null}
           <div className="flex justify-end">
@@ -117,7 +117,7 @@ export function NewBotWizard() {
       {bot.status !== "live" && !token ? (
         <Card className="p-5">
           <Field label="Bot token for resume" hint="Required again only because the platform never stores it.">
-            <Input type="password" value={token} onChange={(event) => { setToken(event.target.value); sessionStorage.setItem("mini-bot-create-token", event.target.value); }} placeholder="Paste bot token to resume" />
+            <Input type="password" autoComplete="off" data-1p-ignore="true" data-lpignore="true" value={token} onChange={(event) => { setToken(event.target.value); sessionStorage.setItem("mini-bot-create-token", event.target.value); }} placeholder="Paste bot token to resume" />
           </Field>
         </Card>
       ) : null}

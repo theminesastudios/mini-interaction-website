@@ -34,7 +34,7 @@ export function safeCompare(left: string, right: string): boolean {
 
 export function redactSecrets(message: string): string {
   return message
-    .replace(/Bot\s+[A-Za-z0-9._-]+/gi, "Bot [redacted]")
+    .replace(/Bot\s+[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{10,}/gi, "Bot [redacted]")
     .replace(/mongodb(?:\+srv)?:\/\/\S+/gi, "mongodb://[redacted]")
-    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]");
+    .replace(/Bearer\s+[A-Za-z0-9._-]{10,}/gi, "Bearer [redacted]");
 }

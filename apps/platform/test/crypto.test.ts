@@ -23,6 +23,9 @@ describe("platform encryption", () => {
   it("compares values constant-time style and redacts secrets", () => {
     expect(safeCompare("a", "a")).toBe(true);
     expect(safeCompare("a", "b")).toBe(false);
-    expect(redactSecrets("failed Bearer abc123 with mongodb+srv://user:pass@example/db")).not.toContain("abc123");
+    expect(redactSecrets("failed Bearer abc123456789 with mongodb+srv://user:pass@example/db")).not.toContain("abc123456789");
+    expect(redactSecrets("Bot not found")).toBe("Bot not found");
+    expect(redactSecrets("Discord rejected the bot token (401)")).toBe("Discord rejected the bot token (401)");
+    expect(redactSecrets("failed Bot abcdefghij.klmn.opqrstuvwxyz")).toBe("failed Bot [redacted]");
   });
 });

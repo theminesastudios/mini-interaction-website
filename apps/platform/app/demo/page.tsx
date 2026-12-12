@@ -21,7 +21,7 @@ export default function DemoPage() {
         </div>
       </header>
       <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6 lg:grid-cols-[240px_1fr]">
-        <aside className="grid content-start gap-4">
+        <aside className="order-2 grid content-start gap-4 lg:order-1">
           <Card className="p-3">
             <div className="text-sm font-medium text-neutral-500 dark:text-neutral-400">Bots</div>
             <div className="mt-3 rounded-md border px-3 py-2">
@@ -36,7 +36,7 @@ export default function DemoPage() {
             </div>
           </Card>
         </aside>
-        <section className="grid content-start gap-4">
+        <section className="order-1 grid content-start gap-4 lg:order-2">
           <Card className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

@@ -42,6 +42,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const updated = await bots.findOne({ id: bot.id });
     return Response.json({ bot: updated ? publicBot(updated) : null, deployment });
   } catch (error) {
+    if (error instanceof Error && error.message === "Bot not found") return errorJson(404, "Bot not found");
     return errorJson(502, redactedError(error));
   }
 }
@@ -67,6 +68,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     await bots.deleteOne({ id: bot.id, userId: user.userId });
     return Response.json({ deleted: true });
   } catch (error) {
+    if (error instanceof Error && error.message === "Bot not found") return errorJson(404, "Bot not found");
     return errorJson(502, redactedError(error));
   }
 }

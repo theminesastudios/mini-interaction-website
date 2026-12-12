@@ -9,11 +9,20 @@ type Deployment = { uid?: string; id?: string; url?: string; state?: string; rea
 export function DeploymentsList({ botId }: { botId: string }) {
   const [items, setItems] = useState<Deployment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function load() {
     setLoading(true);
-    const response = await fetch(`/api/bots/${botId}/deployments`);
-    if (response.ok) setItems((await response.json() as { deployments: Deployment[] }).deployments ?? []);
+    try {
+      const response = await fetch(`/api/bots/${botId}/deployments`);
+      const body = await response.json().catch(() => ({})) as { deployments?: Deployment[]; error?: string };
+      if (response.ok) {
+        setItems(body.deployments ?? []);
+        setError("");
+      } else setError(body.error ?? "Deployments could not be loaded");
+    } catch {
+      setError("Deployments could not be loaded");
+    }
     setLoading(false);
   }
   useEffect(() => { void load(); const timer = setInterval(load, 10_000); return () => clearInterval(timer); }, [botId]);
@@ -25,6 +34,7 @@ export function DeploymentsList({ botId }: { botId: string }) {
         <Button variant="secondary" onClick={load}><RefreshCw size={14} className={loading ? "animate-spin" : ""} />Refresh</Button>
       </div>
       <div className="grid divide-y">
+        {error ? <div className="border-b border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{error}</div> : null}
         {items.length ? items.map((deployment) => {
           const id = deployment.uid ?? deployment.id ?? "unknown";
           const state = deployment.readyState ?? deployment.state ?? "UNKNOWN";

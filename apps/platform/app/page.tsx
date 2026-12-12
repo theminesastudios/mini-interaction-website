@@ -9,6 +9,16 @@ import { getSessionUser } from "@/lib/session";
 export default async function BotsPage({ searchParams }: { searchParams?: Promise<{ vercel?: string }> }) {
   const user = await getSessionUser();
   if (!user) redirect("/signin");
+  if (!process.env.MONGODB_URI) {
+    return (
+      <DashboardShell user={user}>
+        <Card className="p-8 text-center">
+          <h1 className="text-lg font-semibold">Platform database is not configured</h1>
+          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Set MONGODB_URI for this deployment before signing in or creating bots.</p>
+        </Card>
+      </DashboardShell>
+    );
+  }
   const { bots, vercelConnections } = await collections();
   const [items, connections] = await Promise.all([
     bots.find({ userId: user.userId }).sort({ createdAt: -1 }).toArray(),
@@ -20,14 +30,14 @@ export default async function BotsPage({ searchParams }: { searchParams?: Promis
   return (
     <DashboardShell user={user}>
       {vercel === "connected" ? <div className="mb-4 rounded-md border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900 dark:border-green-900 dark:bg-green-950 dark:text-green-200">Vercel connected.</div> : null}
-      {vercel === "state_error" || vercel === "missing_installation" ? <div className="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200">Vercel connection failed. Please try again.</div> : null}
+      {vercel === "state_error" || vercel === "missing_installation" || vercel === "exchange_failed" ? <div className="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200">Vercel connection failed. Please try again.</div> : null}
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Bots</h1>
           <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Discord bots running in your connected Vercel account.</p>
         </div>
         {connected ? (
-          <Link href="/new" className="inline-flex h-9 items-center gap-2 rounded-md bg-black px-3 text-sm font-medium text-white dark:bg-white dark:text-black"><Plus size={16} />New bot</Link>
+          <Link href="/new" className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-md bg-black px-3 text-sm font-medium text-white dark:bg-white dark:text-black"><Plus size={16} />New bot</Link>
         ) : null}
       </div>
 

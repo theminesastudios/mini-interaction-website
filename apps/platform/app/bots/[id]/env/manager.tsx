@@ -13,14 +13,23 @@ export function EnvManager({ botId }: { botId: string }) {
   const [value, setValue] = useState("");
   const [sensitive, setSensitive] = useState(false);
   const [notice, setNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { void load(); }, [botId]);
 
   async function load() {
-    const response = await fetch(`/api/bots/${botId}/env`);
-    if (response.ok) setItems((await response.json() as { env: EnvVar[] }).env);
+    try {
+      const response = await fetch(`/api/bots/${botId}/env`);
+      const body = await response.json().catch(() => ({})) as { env?: EnvVar[]; error?: string };
+      if (response.ok) {
+        setItems(body.env ?? []);
+        setLoadError("");
+      } else setLoadError(body.error ?? "Environment variables could not be loaded");
+    } catch {
+      setLoadError("Environment variables could not be loaded");
+    }
   }
 
   async function save() {
@@ -71,6 +80,7 @@ export function EnvManager({ botId }: { botId: string }) {
       </Card>
 
       <Card>
+        {loadError ? <div className="border-b border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{loadError}</div> : null}
         <div className="grid divide-y">
           {items.length ? items.map((item) => (
             <div key={item.key} className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_1fr_110px_72px] sm:items-center">

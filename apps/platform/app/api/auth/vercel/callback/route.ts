@@ -21,7 +21,12 @@ export async function GET(request: Request) {
   (await cookies()).delete(oauthStateCookie("vercel"));
 
   const redirectUri = `${appUrl(request)}/api/auth/vercel/callback`;
-  const exchanged = await exchangeVercelCode(code, redirectUri);
+  let exchanged;
+  try {
+    exchanged = await exchangeVercelCode(code, redirectUri);
+  } catch {
+    return NextResponse.redirect(`${appUrl(request)}/?vercel=exchange_failed`);
+  }
   const installationId = exchanged.installation_id ?? configurationId;
   if (!installationId) return NextResponse.redirect(`${appUrl(request)}/?vercel=missing_installation`);
 

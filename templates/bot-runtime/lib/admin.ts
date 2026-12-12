@@ -26,7 +26,7 @@ async function syncAfterMutation(): Promise<{ synced: boolean; error?: string }>
     await syncCommandDefinitions(await loadCommandDefinitions());
     return { synced: true };
   } catch (error) {
-    return { synced: false, error: error instanceof Error ? error.message.replace(/Bot\s+\S+/g, "Bot [redacted]") : "sync failed" };
+    return { synced: false, error: error instanceof Error ? error.message.replace(/Bot\s+[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{10,}/g, "Bot [redacted]") : "sync failed" };
   }
 }
 

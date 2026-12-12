@@ -7,6 +7,7 @@ import { toast } from "@/components/toaster";
 
 export function SettingsForm({ botId, initialName }: { botId: string; initialName: string }) {
   const [name, setName] = useState(initialName);
+  const [currentName, setCurrentName] = useState(initialName);
   const [token, setToken] = useState("");
   const [confirm, setConfirm] = useState("");
   const [deleteProject, setDeleteProject] = useState(false);
@@ -21,6 +22,10 @@ export function SettingsForm({ botId, initialName }: { botId: string; initialNam
     });
     const result = await response.json().catch(() => ({}));
     const message = response.ok ? "Saved. A redeploy was triggered when required." : result.error ?? "Save failed";
+    if (response.ok && typeof body.name === "string") {
+      setCurrentName(body.name);
+      router.refresh();
+    }
     setNotice(message);
     toast(message, response.ok ? "default" : "error");
   }
@@ -52,7 +57,7 @@ export function SettingsForm({ botId, initialName }: { botId: string; initialNam
         <h2 className="font-semibold">Rotate Discord token</h2>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Writes the replacement directly to the sensitive Vercel environment variable and redeploys. It is not stored by the platform.</p>
         <div className="mt-4 flex items-end gap-2">
-          <div className="flex-1"><Field label="New bot token"><Input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder="Paste replacement token" /></Field></div>
+          <div className="flex-1"><Field label="New bot token"><Input type="password" autoComplete="off" data-1p-ignore="true" data-lpignore="true" value={token} onChange={(event) => setToken(event.target.value)} placeholder="Paste replacement token" /></Field></div>
           <Button disabled={token.length < 20} onClick={() => patch({ botToken: token })}>Rotate</Button>
         </div>
       </Card>
@@ -60,9 +65,9 @@ export function SettingsForm({ botId, initialName }: { botId: string; initialNam
         <h2 className="font-semibold text-red-700 dark:text-red-300">Disconnect and delete</h2>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">This removes the platform record. Optionally delete the Vercel project. Supplying the token also clears the Discord interactions endpoint first.</p>
         <div className="mt-4 grid gap-3">
-          <Field label={`Type ${initialName} to confirm`}><Input value={confirm} onChange={(event) => setConfirm(event.target.value)} /></Field>
+          <Field label={`Type ${currentName} to confirm`}><Input value={confirm} onChange={(event) => setConfirm(event.target.value)} /></Field>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={deleteProject} onChange={(event) => setDeleteProject(event.target.checked)} />Also delete the Vercel project</label>
-          <Button variant="danger" disabled={confirm !== initialName} onClick={destroy}>Delete bot</Button>
+          <Button variant="danger" disabled={confirm !== currentName} onClick={destroy}>Delete bot</Button>
         </div>
       </Card>
       {notice ? <p className="text-sm text-neutral-500 dark:text-neutral-400">{notice}</p> : null}
