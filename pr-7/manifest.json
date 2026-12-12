@@ -1,0 +1,18 @@
+{
+  "base": "629ebdd Vercel-replica UI",
+  "after": "d28ec5b neo-ui Devin-style App Shell",
+  "pairs": [
+    {
+      "name": "Demo overview shell",
+      "before": "before/demo.png",
+      "after": "after/demo.png",
+      "note": "Vercel-style sidebar replaced with neo-ui AppRail, 320px sidebar, session rows, Devin tokens and cards"
+    },
+    {
+      "name": "Sign-in",
+      "before": "before/signin.png",
+      "after": "after/signin.png",
+      "note": "Vercel-login replica replaced with a restrained neo-ui card and button primitives"
+    }
+  ]
+}
