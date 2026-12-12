@@ -5,6 +5,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import type { ButtonDef, CommandDef, CommandOptionType, Step } from "@mini-bots/command-schema";
 import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { toast } from "@/components/toaster";
+import { FlowConnectors, FlowNode } from "@/components/command-flow";
 
 const optionTypes: CommandOptionType[] = ["string", "integer", "boolean", "user", "channel", "role"];
 
@@ -106,86 +107,105 @@ export function CommandsEditor({ botId }: { botId: string }) {
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
-      <div className="grid content-start gap-4">
-        {loadError ? <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{loadError}</div> : null}
-        <Card className="p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {commands.map((command) => (
-              <button key={command.id} onClick={() => setSelected(structuredClone(command))} className={`rounded-md border px-3 py-1.5 text-sm ${selected?.id === command.id ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}>/{command.name}</button>
-            ))}
-            <Button variant="secondary" onClick={() => setSelected(defaultCommand())}><Plus size={15} />New command</Button>
-          </div>
-        </Card>
+    <div className="grid gap-4">
+      {loadError ? <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{loadError}</div> : null}
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {commands.map((command) => (
+            <button key={command.id} onClick={() => setSelected(structuredClone(command))} className={`rounded-md border px-3 py-1.5 text-sm ${selected?.id === command.id ? "bg-black text-white dark:bg-white dark:text-black" : ""}`}>/{command.name}</button>
+          ))}
+          <Button variant="secondary" onClick={() => setSelected(defaultCommand())}><Plus size={15} />New command</Button>
+        </div>
+      </Card>
 
-        {selected ? (
-          <Card className="p-5">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-semibold">/{selected.name || "untitled"}</h2>
-              <div className="flex gap-2">
-                <Button variant="danger" onClick={remove}><Trash2 size={15} />Delete</Button>
-                <Button onClick={save} disabled={saving}><Save size={15} />{saving ? "Saving..." : "Save"}</Button>
-              </div>
-            </div>
-            {notice ? <div className="mb-4 rounded-md border bg-neutral-50 px-3 py-2 text-sm ">{notice}</div> : null}
-            <div className="grid gap-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Command name" hint="lowercase, 1-32 characters">
-                  <Input value={selected.name} onChange={(event) => mutate((draft) => { draft.name = event.target.value.toLowerCase(); })} />
-                </Field>
-                <Field label="Description">
-                  <Input value={selected.description} onChange={(event) => mutate((draft) => { draft.description = event.target.value; })} />
-                </Field>
-              </div>
-
-              <OptionsEditor command={selected} mutate={mutate} />
-              <section className="grid gap-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">Steps</h3>
-                  <span className="text-xs text-text-secondary">Executed top to bottom</span>
+      {selected ? (
+        <div data-flow-canvas className="relative rounded-2xl border border-border-secondary bg-tint-secondary/40 p-3 sm:p-4">
+          <FlowConnectors />
+          <div className="relative z-10 grid gap-4 xl:grid-cols-[minmax(220px,0.82fr)_minmax(250px,0.9fr)_minmax(400px,1.35fr)] xl:gap-7">
+            <div className="grid content-start gap-4 xl:py-8">
+              <FlowNode title="Slash command" count={1} flowId="trigger">
+                <div className="grid gap-3 p-3">
+                  <Field label="Command name" hint="lowercase, 1-32 characters">
+                    <Input value={selected.name} onChange={(event) => mutate((draft) => { draft.name = event.target.value.toLowerCase(); })} />
+                  </Field>
+                  <Field label="Description">
+                    <Input value={selected.description} onChange={(event) => mutate((draft) => { draft.description = event.target.value; })} />
+                  </Field>
                 </div>
-                <StepsEditor
-                  steps={selected.steps}
-                  onChange={(steps) => mutate((draft) => { draft.steps = steps; })}
-                />
-              </section>
-              <ComponentsEditor command={selected} mutate={mutate} />
+              </FlowNode>
+              <FlowNode title="Options" count={selected.options.length} flowId="options">
+                <OptionsEditor command={selected} mutate={mutate} />
+              </FlowNode>
             </div>
-          </Card>
-        ) : (
-          <Card className="p-8 text-center text-sm text-text-secondary">Select a command or create /hello.</Card>
-        )}
-      </div>
 
-      <div className="sticky top-20 content-start">
-        <DiscordPreview command={selected} />
-      </div>
+            <div className="grid content-start gap-4 xl:self-center">
+              <section data-flow-node="command" className="relative rounded-xl bg-bg-elevated shadow-l2-border">
+                <div className="flex items-start justify-between gap-3 border-b border-border-secondary p-4">
+                  <div>
+                    <div className="text-xs text-text-secondary">Command</div>
+                    <h2 className="mt-1 text-lg font-semibold text-text-primary-strong">/{selected.name || "untitled"}</h2>
+                  </div>
+                  <span className="mt-1 inline-block size-2 rounded-full bg-text-green" aria-label="Runtime ready" />
+                </div>
+                <div className="grid gap-3 p-4 text-13">
+                  <div className="flex items-center justify-between gap-3"><span className="text-text-secondary">Trigger</span><span>Slash command</span></div>
+                  <div className="flex items-center justify-between gap-3"><span className="text-text-secondary">Execution</span><span>Top to bottom</span></div>
+                  <div className="flex items-center justify-between gap-3"><span className="text-text-secondary">Runtime</span><span>Vercel</span></div>
+                  {notice ? <div className="rounded-md border border-border-secondary bg-tint-secondary px-3 py-2">{notice}</div> : null}
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button variant="danger" onClick={remove}><Trash2 size={15} />Delete</Button>
+                    <Button onClick={save} disabled={saving}><Save size={15} />{saving ? "Saving..." : "Save"}</Button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div className="grid content-start gap-4 xl:py-8">
+              <FlowNode title="Steps" count={selected.steps.length} flowId="steps">
+                <div className="p-3">
+                  <StepsEditor
+                    steps={selected.steps}
+                    onChange={(steps) => mutate((draft) => { draft.steps = steps; })}
+                  />
+                </div>
+              </FlowNode>
+              <FlowNode title="Button handlers" count={(selected.components ?? []).length} flowId="handlers">
+                <ComponentsEditor command={selected} mutate={mutate} />
+              </FlowNode>
+            </div>
+          </div>
+          <div className="relative z-10 mt-4">
+            <DiscordPreview command={selected} />
+          </div>
+        </div>
+      ) : (
+        <Card className="p-8 text-center text-sm text-text-secondary">Select a command or create /hello.</Card>
+      )}
     </div>
   );
 }
 
 function OptionsEditor({ command, mutate }: { command: CommandDef; mutate: (fn: (draft: CommandDef) => void) => void }) {
   return (
-    <section className="grid gap-3 rounded-lg border p-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Options</h3>
-        <Button variant="secondary" onClick={() => mutate((draft) => { draft.options.push({ name: `option${draft.options.length + 1}`, description: "Option", type: "string", required: false }); })}><Plus size={14} />Add</Button>
-      </div>
+    <div className="grid gap-2 p-3 pt-2">
       {command.options.map((option, index) => (
-        <div key={index} className="grid gap-2 rounded-md border p-3">
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_130px_100px_36px]">
+        <div key={index} className="grid gap-2 rounded-md border border-border-secondary p-2">
+          <div className="grid gap-2">
             <Input value={option.name} placeholder="name" onChange={(event) => mutate((draft) => { draft.options[index].name = event.target.value.toLowerCase(); })} />
             <Input value={option.description} placeholder="description" onChange={(event) => mutate((draft) => { draft.options[index].description = event.target.value; })} />
             <Select value={option.type} onChange={(event) => mutate((draft) => { draft.options[index].type = event.target.value as CommandOptionType; })}>{optionTypes.map((type) => <option key={type}>{type}</option>)}</Select>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={option.required} onChange={(event) => mutate((draft) => { draft.options[index].required = event.target.checked; })} />Required</label>
-            <Button variant="ghost" onClick={() => mutate((draft) => { draft.options.splice(index, 1); })}><Trash2 size={14} /></Button>
+            <div className="flex items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-13"><input type="checkbox" checked={option.required} onChange={(event) => mutate((draft) => { draft.options[index].required = event.target.checked; })} />Required</label>
+              <Button variant="ghost" onClick={() => mutate((draft) => { draft.options.splice(index, 1); })}><Trash2 size={14} /></Button>
+            </div>
           </div>
           {option.type === "string" || option.type === "integer" ? (
             <Input value={choiceText(option.choices)} placeholder="choices: Label=value, Other=value" onChange={(event) => mutate((draft) => { draft.options[index].choices = parseChoices(event.target.value, option.type === "integer"); })} />
           ) : null}
         </div>
       ))}
-    </section>
+      <Button variant="secondary" onClick={() => mutate((draft) => { draft.options.push({ name: `option${draft.options.length + 1}`, description: "Option", type: "string", required: false }); })}><Plus size={14} />Add option</Button>
+    </div>
   );
 }
 
@@ -226,13 +246,13 @@ function StepFields({ step, onChange, depth }: { step: Step; onChange: (step: St
     );
   }
   if (step.type === "addRole" || step.type === "removeRole") {
-    return <div className="grid gap-3 sm:grid-cols-2"><Input placeholder="Role ID" value={step.roleId} onChange={(event) => onChange({ ...step, roleId: event.target.value })} /><Input placeholder="self or {option.user}" value={step.target} onChange={(event) => onChange({ ...step, target: event.target.value })} /></div>;
+    return <div className="grid gap-3"><Input placeholder="Role ID" value={step.roleId} onChange={(event) => onChange({ ...step, roleId: event.target.value })} /><Input placeholder="self or {option.user}" value={step.target} onChange={(event) => onChange({ ...step, target: event.target.value })} /></div>;
   }
   if (step.type === "sendMessage") {
     return <div className="grid gap-3"><Input placeholder="Channel ID" value={step.channelId} onChange={(event) => onChange({ ...step, channelId: event.target.value })} /><Textarea value={step.content} onChange={(event) => onChange({ ...step, content: event.target.value })} /></div>;
   }
   if (step.type === "setData") {
-    return <div className="grid gap-3 sm:grid-cols-[130px_1fr_1fr]"><Select value={step.scope} onChange={(event) => onChange({ ...step, scope: event.target.value as "user" | "guild" })}><option>user</option><option>guild</option></Select><Input placeholder="key" value={step.key} onChange={(event) => onChange({ ...step, key: event.target.value })} /><Input placeholder="value" value={step.value} onChange={(event) => onChange({ ...step, value: event.target.value })} /></div>;
+    return <div className="grid gap-3"><Select value={step.scope} onChange={(event) => onChange({ ...step, scope: event.target.value as "user" | "guild" })}><option>user</option><option>guild</option></Select><Input placeholder="key" value={step.key} onChange={(event) => onChange({ ...step, key: event.target.value })} /><Input placeholder="value" value={step.value} onChange={(event) => onChange({ ...step, value: event.target.value })} /></div>;
   }
   if (step.type === "showModal") {
     return (
@@ -248,7 +268,7 @@ function StepFields({ step, onChange, depth }: { step: Step; onChange: (step: St
   if (step.type !== "if") return null;
   return (
     <div className="grid gap-3">
-      <div className="grid gap-2 sm:grid-cols-[1fr_120px_1fr]">
+      <div className="grid gap-2">
         <Input value={step.left} onChange={(event) => onChange({ ...step, left: event.target.value })} />
         <Select value={step.op} onChange={(event) => onChange({ ...step, op: event.target.value as never })}>{["eq", "neq", "contains", "gt", "lt"].map((op) => <option key={op}>{op}</option>)}</Select>
         <Input value={step.right} onChange={(event) => onChange({ ...step, right: event.target.value })} />
@@ -279,7 +299,7 @@ function ModalFieldsEditor({ modal, onChange }: { modal: Extract<Step, { type: "
     <div className="grid gap-2 rounded-md border p-3">
       <div className="flex items-center justify-between"><span className="text-sm font-medium">Modal fields</span><Button variant="secondary" disabled={modal.fields.length >= 5} onClick={() => onChange({ ...modal, fields: [...modal.fields, { customId: `field${modal.fields.length + 1}`, label: "Answer" }] })}><Plus size={14} />Add field</Button></div>
       {modal.fields.map((field, index) => (
-        <div key={index} className="grid gap-2 rounded-md border p-2 sm:grid-cols-[1fr_1fr_1fr_110px_90px_36px]">
+        <div key={index} className="grid gap-2 rounded-md border border-border-secondary p-2">
           <Input value={field.customId} placeholder="custom id" onChange={(event) => { const fields = [...modal.fields]; fields[index] = { ...field, customId: event.target.value }; onChange({ ...modal, fields }); }} />
           <Input value={field.label} placeholder="label" onChange={(event) => { const fields = [...modal.fields]; fields[index] = { ...field, label: event.target.value }; onChange({ ...modal, fields }); }} />
           <Input value={field.placeholder ?? ""} placeholder="placeholder" onChange={(event) => { const fields = [...modal.fields]; fields[index] = { ...field, placeholder: event.target.value || undefined }; onChange({ ...modal, fields }); }} />
@@ -325,7 +345,7 @@ function ButtonsEditor({ buttons, onChange }: { buttons: ButtonDef[]; onChange: 
       <div className="flex items-center justify-between"><span className="text-sm font-medium">Buttons</span><Button variant="secondary" onClick={() => onChange([...buttons, { customId: `button${buttons.length + 1}`, label: "Click me", style: "primary" }])}><Plus size={14} />Add button</Button></div>
       {buttons.map((button, index) => (
         <div key={index} className="grid gap-2">
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_130px_36px]">
+          <div className="grid gap-2">
             <Input value={button.customId} placeholder="custom id" onChange={(event) => { const next = [...buttons]; next[index] = { ...button, customId: event.target.value }; onChange(next); }} />
             <Input value={button.label} placeholder="label" onChange={(event) => { const next = [...buttons]; next[index] = { ...button, label: event.target.value }; onChange(next); }} />
             <Select value={button.style ?? "secondary"} onChange={(event) => { const next = [...buttons]; next[index] = { ...button, style: event.target.value as never }; onChange(next); }}>{["primary", "secondary", "success", "danger", "link"].map((style) => <option key={style}>{style}</option>)}</Select>
@@ -342,13 +362,9 @@ function ButtonsEditor({ buttons, onChange }: { buttons: ButtonDef[]; onChange: 
 function ComponentsEditor({ command, mutate }: { command: CommandDef; mutate: (fn: (draft: CommandDef) => void) => void }) {
   const components = command.components ?? [];
   return (
-    <section className="grid gap-3 rounded-lg border p-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Button handlers</h3>
-        <Button variant="secondary" onClick={() => mutate((draft) => { draft.components = [...(draft.components ?? []), { customId: "button1", steps: [defaultStep("reply")] }]; })}><Plus size={14} />Add handler</Button>
-      </div>
+    <div className="grid gap-3 p-3 pt-2">
       {components.map((component, index) => (
-        <div key={index} className="grid gap-3 rounded-md border p-3">
+        <div key={index} className="grid gap-3 rounded-md border border-border-secondary p-2">
           <div className="flex items-center gap-2">
             <Input value={component.customId} onChange={(event) => mutate((draft) => { draft.components![index].customId = event.target.value; })} />
             <Button variant="ghost" onClick={() => mutate((draft) => { draft.components?.splice(index, 1); })}><Trash2 size={14} /></Button>
@@ -356,7 +372,8 @@ function ComponentsEditor({ command, mutate }: { command: CommandDef; mutate: (f
           <StepsEditor steps={component.steps} onChange={(steps) => mutate((draft) => { draft.components![index].steps = steps; })} depth={1} />
         </div>
       ))}
-    </section>
+      <Button variant="secondary" onClick={() => mutate((draft) => { draft.components = [...(draft.components ?? []), { customId: "button1", steps: [defaultStep("reply")] }]; })}><Plus size={14} />Add handler</Button>
+    </div>
   );
 }
 
