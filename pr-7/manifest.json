@@ -1,6 +1,6 @@
 {
   "base": "629ebdd Vercel-replica UI",
-  "after": "e63d71b neo-ui Devin-style App Shell",
+  "after": "31c13c7 neo-ui shell regression fixes",
   "pairs": [
     {
       "name": "Demo overview shell",
@@ -13,6 +13,24 @@
       "before": "before/signin.png",
       "after": "after/signin.png",
       "note": "Vercel-login replica replaced with a restrained neo-ui card and button primitives"
+    },
+    {
+      "name": "App rail bottom pinning",
+      "before": "before/rail-regression.png",
+      "after": "after/rail-fixed.png",
+      "note": "Rail now fills viewport height so the bottom controls and avatar pin to the bottom."
+    },
+    {
+      "name": "Bot switcher hit target",
+      "before": "before/switcher-regression.png",
+      "after": "after/switcher-fixed.png",
+      "note": "Focus and click target now shrink to the visible bot switcher rather than spanning the header."
+    },
+    {
+      "name": "Mobile global navigation",
+      "before": "before/mobile-nav-regression.png",
+      "after": "after/mobile-nav-fixed.png",
+      "note": "At 390px the account menu exposes Create New, Integrations, Settings and logout without horizontal overflow."
     }
   ]
 }
