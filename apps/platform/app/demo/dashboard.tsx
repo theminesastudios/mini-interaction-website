@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bot, ChevronDown, ExternalLink, Plus, Search, Triangle } from "lucide-react";
+import { Bell, Bot, ChevronsUpDown, Ellipsis, ExternalLink, KeyRound, LayoutGrid, Plus, Rocket, Search, Settings as SettingsIcon, Terminal } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, Card, Field, Input, StatusDot, Textarea } from "@/components/ui";
 import { DemoCommandEditor } from "./editor";
@@ -102,18 +102,29 @@ function Commands() {
 function Environment() {
   return (
     <div className="grid gap-4">
-      <Card className="p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">Environment variables</h2>
-            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">USER_* values are written to the bot’s Vercel project and available in templates.</p>
-          </div>
-          <Button>Add variable</Button>
+      <Card>
+        <div className="flex gap-5 border-b px-4 pt-3 text-sm">
+          <span className="-mb-px border-b-2 border-black pb-2 font-medium dark:border-white">Create new</span>
+          <span className="pb-2 text-neutral-500 dark:text-neutral-400">USER variables</span>
         </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-          <Field label="Key"><Input readOnly value="USER_WELCOME_TEXT" /></Field>
-          <Field label="Value"><Input readOnly value="Welcome to the server" /></Field>
-          <label className="flex min-h-9 items-end gap-2 pb-1 text-sm"><input type="checkbox" readOnly />Sensitive</label>
+        <div className="border-b px-4 py-4">
+          <div className="text-sm font-medium">Sensitive</div>
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">If enabled, the value is hidden after creation. Environment changes apply on the next deployment.</p>
+          <div className="mt-3 flex items-center gap-2 text-sm">
+            <span className="flex h-6 w-11 items-center rounded-full bg-neutral-300 p-0.5 dark:bg-neutral-700"><span className="size-5 rounded-full bg-white shadow dark:bg-black" /></span>
+            Disabled
+          </div>
+        </div>
+        <div className="border-b px-4 py-4">
+          <div className="text-sm font-medium">Environments</div>
+          <div className="mt-3 flex h-10 items-center rounded-md border bg-white px-3 text-sm dark:bg-black">All Environments</div>
+        </div>
+        <div className="px-4 py-4">
+          <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            <Field label="Key"><Input readOnly value="USER_WELCOME_TEXT" /></Field>
+            <Field label="Value"><Input readOnly value="Welcome to the server" /></Field>
+            <Button>Add</Button>
+          </div>
         </div>
       </Card>
       <Card>
@@ -199,75 +210,100 @@ function Settings() {
 }
 
 export function DemoDashboard() {
-  const [tab, setTab] = useState<DemoTab>("Commands");
+  const [tab, setTab] = useState<DemoTab>("Overview");
+  const navItems = [
+    { tab: "Overview" as DemoTab, icon: <LayoutGrid size={16} strokeWidth={1.8} /> },
+    { tab: "Commands" as DemoTab, icon: <Terminal size={16} strokeWidth={1.8} /> },
+    { tab: "Environment" as DemoTab, icon: <KeyRound size={16} strokeWidth={1.8} /> },
+    { tab: "Deployments" as DemoTab, icon: <Rocket size={16} strokeWidth={1.8} /> },
+    { tab: "Settings" as DemoTab, icon: <SettingsIcon size={16} strokeWidth={1.8} /> },
+  ];
+
+  const nav = (mobile = false) => (
+    <nav className={mobile ? "flex gap-1 overflow-x-auto px-2 py-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden" : "grid gap-0.5 px-2 py-2"} aria-label="Demo bot sections">
+      {navItems.map((item) => {
+        const current = tab === item.tab;
+        return (
+          <button
+            key={item.tab}
+            aria-current={current ? "page" : undefined}
+            className={`${mobile ? "h-9 shrink-0" : "h-9"} flex items-center gap-2.5 rounded-md px-2.5 text-sm ${current ? "bg-neutral-200/70 font-medium text-black dark:bg-neutral-800 dark:text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"}`}
+            onClick={() => setTab(item.tab)}
+          >
+            {item.icon}
+            <span className="truncate">{item.tab === "Environment" ? "Environment Variables" : item.tab}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
 
   return (
-    <main className="min-h-screen bg-white text-black dark:bg-black dark:text-white">
-      <header className="sticky top-0 z-10 border-b bg-white/95 backdrop-blur dark:bg-black/95">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-          <Link href="/signin" className="flex items-center gap-2 font-semibold">
-            <span className="grid size-7 place-items-center rounded-md bg-black text-white dark:bg-white dark:text-black"><Bot size={16} /></span>
-            <span className="hidden sm:inline">mini bots</span>
-          </Link>
-          <span className="text-neutral-300 dark:text-neutral-700">/</span>
-          <button className="flex h-9 min-w-0 items-center gap-1 rounded-md border px-2 text-sm">
-            <span className="max-w-24 truncate sm:max-w-36">Neo’s projects</span><ChevronDown size={14} />
-          </button>
-          <span className="hidden text-neutral-300 dark:text-neutral-700 sm:inline">/</span>
-          <button className="hidden h-9 min-w-0 items-center gap-1 rounded-md border px-2 text-sm sm:flex">
-            <span className="max-w-36 truncate">welcome-bot</span><ChevronDown size={14} />
-          </button>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="hidden h-8 items-center gap-2 rounded-md border px-2 text-sm text-neutral-500 dark:text-neutral-400 md:flex"><Search size={14} />Search <span className="text-xs">⌘K</span></div>
-            <ThemeToggle />
-            <div className="grid size-8 place-items-center rounded-full bg-black text-sm font-medium text-white dark:bg-white dark:text-black">N</div>
+    <main className="min-h-screen bg-neutral-50 text-black dark:bg-black dark:text-white">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r bg-white dark:bg-neutral-950 lg:flex">
+        <div className="flex h-14 items-center gap-2 px-3">
+          <span className="grid size-6 place-items-center rounded-full bg-black text-xs font-medium text-white dark:bg-white dark:text-black">N</span>
+          <span className="max-w-28 truncate text-sm font-medium">Neo’s projects</span>
+          <span className="rounded-full border bg-neutral-100 px-1.5 py-0.5 text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">Personal</span>
+          <ChevronsUpDown size={14} className="ml-auto text-neutral-400" />
+        </div>
+        <div className="px-3 pb-2">
+          <div className="flex h-9 w-full items-center gap-2 rounded-md border bg-white px-2.5 text-sm text-neutral-500 shadow-[0_1px_1px_rgba(0,0,0,0.03)] dark:bg-black dark:text-neutral-400">
+            <Search size={15} />
+            <span className="flex-1 text-left">Find</span>
+            <kbd className="rounded border px-1.5 text-[11px] text-neutral-400">⌘K</kbd>
           </div>
         </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-full border bg-neutral-100 dark:bg-neutral-900"><Bot size={18} /></div>
-            <div>
-              <div className="flex items-center gap-2"><StatusDot status="live" /><h1 className="text-xl font-semibold tracking-tight">welcome-bot</h1></div>
-              <p className="text-sm text-neutral-500 dark:text-neutral-400">welcome-bot.vercel.app · demo data</p>
+        <div className="min-h-0 flex-1 overflow-y-auto">{nav()}</div>
+        <div className="border-t p-2">
+          <div className="flex items-center gap-1">
+            <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md px-2">
+              <span className="grid size-6 place-items-center rounded-full bg-black text-xs font-medium text-white dark:bg-white dark:text-black">N</span>
+              <span className="min-w-0 flex-1 truncate text-sm">Neo</span>
+              <ChevronsUpDown size={14} className="shrink-0 text-neutral-400" />
             </div>
-          </div>
-          <div className="flex gap-2">
-            <Link href="/signin" className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"><Triangle size={14} />Connect Vercel</Link>
-            <Link href="/signin" className="inline-flex h-9 items-center gap-2 rounded-md bg-black px-3 text-sm font-medium text-white dark:bg-white dark:text-black">Connect Discord</Link>
+            <span className="grid size-8 shrink-0 place-items-center rounded-md text-neutral-500 dark:text-neutral-400"><Ellipsis size={16} /></span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-md text-neutral-500 dark:text-neutral-400"><Bell size={15} /></span>
           </div>
         </div>
+      </aside>
 
-        <nav className="mb-6 flex gap-1 overflow-x-auto border-b" aria-label="Demo bot sections">
-          {tabs.map((item) => (
-            <button
-              key={item}
-              aria-current={tab === item ? "page" : undefined}
-              className={`border-b-2 px-3 py-2 text-sm ${tab === item ? "border-black text-black dark:border-white dark:text-white" : "border-transparent text-neutral-500 dark:text-neutral-400 hover:border-black hover:text-black dark:hover:border-white dark:hover:text-white"}`}
-              onClick={() => setTab(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
-
-        {tab === "Overview" ? <Overview selectTab={setTab} /> : null}
-        {tab === "Commands" ? <Commands /> : null}
-        {tab === "Environment" ? <Environment /> : null}
-        {tab === "Deployments" ? <Deployments /> : null}
-        {tab === "Settings" ? <Settings /> : null}
-
-        <Card className="mt-6 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-semibold">Interactive product demo</h2>
-              <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Local sample data only. Live sign-in connects Discord and Vercel, then stores runtime state in your own services.</p>
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 border-b bg-neutral-50/95 backdrop-blur dark:bg-black/95">
+          <div className="relative flex h-12 items-center gap-2 px-3 sm:px-4 lg:px-5">
+            <span className="grid size-7 place-items-center rounded-md bg-black text-white dark:bg-white dark:text-black lg:hidden"><Bot size={15} /></span>
+            <div className="min-w-0 flex-1">
+              <button className="flex h-8 min-w-0 items-center gap-1 rounded-md px-2 text-sm font-medium hover:bg-neutral-200/70 dark:hover:bg-neutral-900">
+                <span className="flex items-center gap-2"><StatusDot status="live" /><span className="max-w-32 truncate">welcome-bot</span></span>
+                <ChevronsUpDown size={14} className="shrink-0 text-neutral-400" />
+              </button>
             </div>
-            <Link href="/signin" className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"><ExternalLink size={14} />Live sign-in</Link>
+            <div className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 text-sm font-medium md:block">{tab === "Environment" ? "Environment Variables" : tab}</div>
+            <div className="flex flex-1 items-center justify-end gap-2">
+              <ThemeToggle />
+              <Link href="/signin" className="hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium hover:bg-neutral-200/70 dark:hover:bg-neutral-900 sm:inline-flex"><Plus size={15} />Create New</Link>
+            </div>
           </div>
-        </Card>
+          {nav(true)}
+        </header>
+
+        <div className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+          {tab === "Overview" ? <Overview selectTab={setTab} /> : null}
+          {tab === "Commands" ? <Commands /> : null}
+          {tab === "Environment" ? <Environment /> : null}
+          {tab === "Deployments" ? <Deployments /> : null}
+          {tab === "Settings" ? <Settings /> : null}
+
+          <Card className="mt-6 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">Interactive product demo</h2>
+                <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Local sample data only. Live sign-in connects Discord and Vercel, then stores runtime state in your own services.</p>
+              </div>
+              <Link href="/signin" className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"><ExternalLink size={14} />Live sign-in</Link>
+            </div>
+          </Card>
+        </div>
       </div>
     </main>
   );

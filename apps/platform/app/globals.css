@@ -9,15 +9,15 @@
 
 :root {
   color-scheme: light;
-  --background: #ffffff;
+  --background: #fafafa;
   --foreground: #0a0a0a;
-  --muted: #fafafa;
+  --muted: #f5f5f5;
   --border: #e5e5e5;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0a0a0a;
+  --background: #000000;
   --foreground: #fafafa;
   --muted: #111111;
   --border: #262626;

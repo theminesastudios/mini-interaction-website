@@ -23,7 +23,7 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-lg border bg-white dark:bg-black ${className}`}>{children}</div>;
+  return <div className={`rounded-md border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:bg-black dark:shadow-none ${className}`}>{children}</div>;
 }
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
@@ -40,7 +40,7 @@ export function StatusDot({ status }: { status?: string }) {
 }
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="grid place-items-center rounded-lg border border-dashed p-12 text-center">
+  return <div className="grid place-items-center rounded-md border border-dashed p-12 text-center">
     <div>
       <h2 className="text-lg font-semibold">{title}</h2>
       {children ? <div className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{children}</div> : null}

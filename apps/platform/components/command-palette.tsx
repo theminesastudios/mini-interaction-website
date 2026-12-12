@@ -7,6 +7,8 @@ import { Search } from "lucide-react";
 const destinations = [
   ["Bots", "/"],
   ["New bot", "/new"],
+  ["Integrations", "/integrations"],
+  ["Settings", "/settings"],
 ] as Array<[string, string]>;
 
 export function CommandPalette() {
@@ -31,7 +33,12 @@ export function CommandPalette() {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
+    const openListener = () => setOpen(true);
+    window.addEventListener("mini-bot-open-palette", openListener);
+    return () => {
+      window.removeEventListener("keydown", listener);
+      window.removeEventListener("mini-bot-open-palette", openListener);
+    };
   }, []);
 
   if (!open) return null;

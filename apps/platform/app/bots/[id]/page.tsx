@@ -64,6 +64,25 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
         </Card>
       </div>
       <div className="grid content-start gap-4">
+        <Card>
+          <div className="border-b px-4 py-3">
+            <h2 className="font-semibold">Connections</h2>
+            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Accounts and services used by this bot.</p>
+          </div>
+          {[
+            ["Discord", bot.applicationId ? `Application ${bot.applicationId} validated` : "Waiting for application validation"],
+            ["Vercel", connection ? "Connected for project env and deployments" : "Not connected"],
+            ["MongoDB Atlas", bot.productionUrl ? "MONGODB_URI detected on the project" : "Provisioned during setup"],
+          ].map(([name, detail]) => (
+            <div key={name} className="flex items-center justify-between gap-3 border-b px-4 py-3 last:border-b-0">
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium">{name}</div>
+                <div className="truncate text-xs text-neutral-500 dark:text-neutral-400">{detail}</div>
+              </div>
+              <span className="shrink-0 rounded-full border px-2 py-1 text-xs text-neutral-500 dark:text-neutral-400">{name === "Vercel" && !connection ? "Missing" : "Connected"}</span>
+            </div>
+          ))}
+        </Card>
         <Card className="p-5">
           <h2 className="font-semibold">Invite link</h2>
           {invite ? <a target="_blank" href={invite} className="mt-3 inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm"><Copy size={14} />Open Discord invite</a> : <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Available after validation.</p>}

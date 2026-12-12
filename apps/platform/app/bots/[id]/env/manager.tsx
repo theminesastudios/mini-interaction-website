@@ -64,19 +64,36 @@ export function EnvManager({ botId }: { botId: string }) {
 
   return (
     <div className="grid gap-4">
-      <Card className="p-5">
-        <h2 className="font-semibold">{editing ? `Edit ${editing}` : "Add environment variable"}</h2>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Only USER_* variables are exposed to command templates. Saving triggers a redeploy because Vercel applies env changes on the next deployment.</p>
-        <div className="mt-4 grid gap-3 lg:grid-cols-[240px_1fr_120px_100px]">
-          <Field label="Key"><Input value={key} disabled={Boolean(editing)} onChange={(event) => setKey(event.target.value.toUpperCase())} /></Field>
-          <Field label="Value" hint={editing && sensitive ? "Sensitive values are hidden; enter a replacement." : undefined}><Input type={sensitive ? "password" : "text"} value={value} onChange={(event) => setValue(event.target.value)} /></Field>
-          <label className="mt-6 flex items-center gap-2 text-sm"><input type="checkbox" checked={sensitive} onChange={(event) => setSensitive(event.target.checked)} />Sensitive</label>
-          <div className="mt-6 flex gap-2">
-            <Button disabled={busy || !key.startsWith("USER_") || !value} onClick={save}><Plus size={15} />{editing ? "Save" : "Add"}</Button>
-            {editing ? <Button variant="secondary" onClick={() => { setEditing(null); setKey("USER_WELCOME_TEXT"); setValue(""); setSensitive(false); }}>Cancel</Button> : null}
-          </div>
+      <Card>
+        <div className="flex gap-5 border-b px-4 pt-3 text-sm">
+          <span className="-mb-px border-b-2 border-black pb-2 font-medium dark:border-white">Create new</span>
+          <span className="pb-2 text-neutral-500 dark:text-neutral-400">USER variables</span>
         </div>
-        {notice ? <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{notice}</p> : null}
+        <div className="border-b px-4 py-4">
+          <div className="text-sm font-medium">Sensitive</div>
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">If enabled, the value is hidden after creation. Environment changes apply on the next deployment.</p>
+          <button type="button" role="switch" aria-checked={sensitive} className="mt-3 flex items-center gap-2 text-sm" onClick={() => setSensitive((value) => !value)}>
+            <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${sensitive ? "bg-black dark:bg-white" : "bg-neutral-300 dark:bg-neutral-700"}`}>
+              <span className={`size-5 rounded-full bg-white shadow transition dark:bg-black ${sensitive ? "translate-x-5" : "translate-x-0"}`} />
+            </span>
+            {sensitive ? "Enabled" : "Disabled"}
+          </button>
+        </div>
+        <div className="border-b px-4 py-4">
+          <div className="text-sm font-medium">Environments</div>
+          <div className="mt-3 flex h-10 items-center rounded-md border bg-white px-3 text-sm dark:bg-black">All Environments</div>
+        </div>
+        <div className="px-4 py-4">
+          <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            <Field label="Key"><Input value={key} disabled={Boolean(editing)} onChange={(event) => setKey(event.target.value.toUpperCase())} placeholder="USER_CLIENT_KEY" /></Field>
+            <Field label="Value" hint={editing && sensitive ? "Sensitive values are hidden; enter a replacement." : undefined}><Input type={sensitive ? "password" : "text"} value={value} onChange={(event) => setValue(event.target.value)} /></Field>
+            <div className="flex gap-2">
+              <Button disabled={busy || !key.startsWith("USER_") || !value} onClick={save}><Plus size={15} />{editing ? "Save" : "Add"}</Button>
+              {editing ? <Button variant="secondary" onClick={() => { setEditing(null); setKey("USER_WELCOME_TEXT"); setValue(""); setSensitive(false); }}>Cancel</Button> : null}
+            </div>
+          </div>
+          {notice ? <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{notice}</p> : null}
+        </div>
       </Card>
 
       <Card>

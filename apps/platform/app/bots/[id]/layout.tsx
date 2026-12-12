@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { BotTabs } from "@/components/bot-tabs";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { StatusDot } from "@/components/ui";
+import type { SideNavItem } from "@/components/side-nav";
 import { getOwnedBot } from "@/lib/bots";
 import { getSessionUser } from "@/lib/session";
 
@@ -13,25 +12,13 @@ export default async function BotLayout({ children, params }: { children: ReactN
   const { bot } = await getOwnedBot(user.userId, id);
   if (!bot) redirect("/");
 
-  const tabs: Array<[string, string]> = [
-    ["Overview", `/bots/${id}`],
-    ["Commands", `/bots/${id}/commands`],
-    ["Environment", `/bots/${id}/env`],
-    ["Deployments", `/bots/${id}/deployments`],
-    ["Settings", `/bots/${id}/settings`],
+  const navItems: SideNavItem[] = [
+    { label: "Overview", href: `/bots/${id}`, icon: "bots" },
+    { label: "Commands", href: `/bots/${id}/commands`, icon: "commands" },
+    { label: "Environment Variables", href: `/bots/${id}/env`, icon: "env" },
+    { label: "Deployments", href: `/bots/${id}/deployments`, icon: "deployments" },
+    { label: "Settings", href: `/bots/${id}/settings`, icon: "settings" },
   ];
 
-  return (
-    <DashboardShell user={user}>
-      <div className="mb-5 flex items-center gap-3">
-        {bot.avatar ? <img src={bot.avatar} alt="" className="size-10 rounded-full border" /> : null}
-        <div>
-          <div className="flex items-center gap-2"><StatusDot status={bot.status} /><h1 className="text-xl font-semibold tracking-tight">{bot.name}</h1></div>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">{bot.productionUrl ?? "Not deployed yet"}</p>
-        </div>
-      </div>
-      <BotTabs tabs={tabs} />
-      {children}
-    </DashboardShell>
-  );
+  return <DashboardShell user={user} navItems={navItems}>{children}</DashboardShell>;
 }
