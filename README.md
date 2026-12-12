@@ -75,6 +75,10 @@ http://localhost:3000/api/auth/discord/callback
 
 End users paste tokens for their own bot applications. The create-bot flow validates each token with `GET /applications/@me`, then uses `PATCH /applications/@me` to set `interactions_endpoint_url` after deployment.
 
+## Vercel project settings for this repository
+
+The dashboard lives in a monorepo subdirectory. When connecting this repository to Vercel, set the project root directory to `apps/platform`, framework to Next.js, install command to `cd ../.. && npm install`, and build command to `cd ../.. && npm run build`. Building from the workspace root is required because the platform embeds the generated runtime template and command schema workspace.
+
 ## Local development
 
 ```bash
