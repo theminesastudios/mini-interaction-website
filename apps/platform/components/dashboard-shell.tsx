@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -27,6 +28,46 @@ const defaultNav: SideNavItem[] = [
 
 function railIcon(icon: typeof Home01Icon) {
   return <HugeiconsIcon icon={icon} size={18} strokeWidth={1.5} />;
+}
+
+function MobileAccountMenu({ user }: { user: SessionUser }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const listener = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", listener);
+    return () => document.removeEventListener("mousedown", listener);
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative lg:hidden">
+      <button
+        type="button"
+        aria-label="Account and navigation"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="grid size-11 place-items-center rounded-lg hover:bg-tint-secondary"
+      >
+        {user.avatar ? <img src={user.avatar} alt="" className="size-7 rounded-full object-cover" /> : <Avatar alt={user.name} size="sm" shape="round" fallback={user.name.slice(0, 1).toUpperCase()} className="size-7" />}
+      </button>
+      {open ? (
+        <div className="absolute right-0 top-12 z-50 w-52 rounded-xl bg-bg-elevated p-1 shadow-l2-border">
+          <Link href="/new" className="block rounded-lg px-2.5 py-2 text-13 hover:bg-tint-secondary">Create New</Link>
+          <Link href="/integrations" className="block rounded-lg px-2.5 py-2 text-13 hover:bg-tint-secondary">Integrations</Link>
+          <Link href="/settings" className="block rounded-lg px-2.5 py-2 text-13 hover:bg-tint-secondary">Settings</Link>
+          <form action="/api/auth/discord/logout" method="post">
+            <button className="w-full rounded-lg px-2.5 py-2 text-left text-13 text-text-red hover:bg-tint-red">Log out</button>
+          </form>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function DashboardShell({ user, children, navItems = defaultNav }: { user: SessionUser; children: ReactNode; navItems?: SideNavItem[] }) {
@@ -86,6 +127,7 @@ export function DashboardShell({ user, children, navItems = defaultNav }: { user
             <ShellTitle />
             <div className="flex flex-1 items-center justify-end gap-2">
               <ThemeToggle />
+              <MobileAccountMenu user={user} />
               <Link href="/new" className="hidden h-8 items-center gap-1.5 rounded-lg px-2.5 text-13 font-medium text-text-secondary transition-colors hover:bg-tint-secondary hover:text-text-primary sm:inline-flex">
                 <Plus size={15} />Create New
               </Link>

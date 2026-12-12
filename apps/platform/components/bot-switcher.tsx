@@ -40,7 +40,7 @@ export function BotSwitcher() {
   const current = bots.find((bot) => bot.id === currentId);
 
   return (
-    <details ref={rootRef} className="group relative min-w-0" open={open}>
+    <details ref={rootRef} className="group relative w-fit min-w-0" open={open}>
       <summary
         className="flex h-8 cursor-pointer list-none items-center gap-1 rounded-md px-2 text-sm font-medium hover:bg-tint-secondary [&::-webkit-details-marker]:hidden"
         onClick={(event) => { event.preventDefault(); setOpen((value) => !value); }}

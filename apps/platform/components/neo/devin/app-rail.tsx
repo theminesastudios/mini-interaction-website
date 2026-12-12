@@ -40,7 +40,7 @@ const railItemClass = (active: boolean) =>
 function AppRail({ items, bottomItems = [], activeKey, avatar, children, className, ...props }: AppRailProps) {
   return (
     <nav
-      className={cn('flex min-h-0 w-[52px] shrink-0 flex-col items-center gap-0.5 px-2 pb-1 pt-1', className)}
+      className={cn('flex h-full min-h-0 w-[52px] shrink-0 flex-col items-center gap-0.5 px-2 pb-1 pt-1', className)}
       {...props}
     >
       {items.map((item) => (

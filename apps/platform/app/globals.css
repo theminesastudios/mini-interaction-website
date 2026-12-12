@@ -269,10 +269,6 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
     min-height: 44px;
   }
 
-  a {
-    display: inline-flex;
-    align-items: center;
-  }
 
   input[type="checkbox"], input[type="radio"] {
     width: 20px;
