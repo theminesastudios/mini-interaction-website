@@ -1,6 +1,6 @@
 {
   "base": "629ebdd Vercel-replica UI",
-  "after": "d28ec5b neo-ui Devin-style App Shell",
+  "after": "e63d71b neo-ui Devin-style App Shell",
   "pairs": [
     {
       "name": "Demo overview shell",
