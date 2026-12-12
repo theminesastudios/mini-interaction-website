@@ -25,7 +25,7 @@ export function Toaster() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-50 grid w-80 gap-2">
       {items.map((item) => (
-        <div key={item.id} className={`pointer-events-auto rounded-md border px-3 py-2 text-sm shadow-sm ${item.tone === "error" ? "border-red-500/40 bg-white text-red-700 dark:bg-black dark:text-red-300" : "bg-white dark:bg-black"}`}>
+        <div key={item.id} className={`pointer-events-auto rounded-md border px-3 py-2 text-sm shadow-sm ${item.tone === "error" ? "border-red-500/40 bg-bg-elevated text-red-700  dark:text-red-300" : "bg-bg-elevated"}`}>
           {item.message}
         </div>
       ))}

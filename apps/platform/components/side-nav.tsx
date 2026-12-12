@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Cable, KeyRound, LayoutGrid, Rocket, Settings, Terminal } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { GridIcon, KeyRoundIcon, PlugIcon, RocketIcon, Settings01Icon, TerminalIcon } from "@hugeicons/core-free-icons";
 
 export type SideNavItem = {
   label: string;
@@ -12,12 +13,12 @@ export type SideNavItem = {
 };
 
 const icons = {
-  bots: LayoutGrid,
-  commands: Terminal,
-  env: KeyRound,
-  deployments: Rocket,
-  settings: Settings,
-  integrations: Cable,
+  bots: GridIcon,
+  commands: TerminalIcon,
+  env: KeyRoundIcon,
+  deployments: RocketIcon,
+  settings: Settings01Icon,
+  integrations: PlugIcon,
 };
 
 function active(pathname: string, href: string) {
@@ -47,9 +48,9 @@ export function SideNav({ items, mobile = false }: { items: SideNavItem[]; mobil
               key={item.href}
               href={item.href}
               aria-current={current ? "page" : undefined}
-              className={`flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm ${current ? "bg-neutral-200/70 font-medium text-black dark:bg-neutral-800 dark:text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"}`}
+              className={`flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm ${current ? "bg-tint-secondary font-medium text-text-primary" : "text-text-secondary hover:bg-tint-secondary hover:text-text-primary"}`}
             >
-              <Icon size={16} strokeWidth={1.8} />
+              <HugeiconsIcon icon={Icon} size={16} strokeWidth={1.5} />
               {item.label}
             </Link>
           );
@@ -68,9 +69,9 @@ export function SideNav({ items, mobile = false }: { items: SideNavItem[]; mobil
             key={item.href}
             href={item.href}
             aria-current={current ? "page" : undefined}
-            className={`flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm ${current ? "bg-neutral-200/70 font-medium text-black dark:bg-neutral-800 dark:text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"}`}
+            className={`flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm ${current ? "bg-tint-secondary font-medium text-text-primary" : "text-text-secondary hover:bg-tint-secondary hover:text-text-primary"}`}
           >
-            <Icon size={16} strokeWidth={1.8} />
+            <HugeiconsIcon icon={Icon} size={16} strokeWidth={1.5} />
             <span className="truncate">{item.label}</span>
           </Link>
         );

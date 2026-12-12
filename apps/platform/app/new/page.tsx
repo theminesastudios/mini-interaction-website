@@ -10,7 +10,7 @@ export default async function NewBotPage() {
     <DashboardShell user={user}>
       <div className="mx-auto max-w-3xl">
         <h1 className="text-2xl font-semibold tracking-tight">Create a bot</h1>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Paste a Discord bot token. The platform creates and wires the runtime in your Vercel account.</p>
+        <p className="mt-1 text-sm text-text-secondary">Paste a Discord bot token. The platform creates and wires the runtime in your Vercel account.</p>
         <NewBotWizard />
       </div>
     </DashboardShell>

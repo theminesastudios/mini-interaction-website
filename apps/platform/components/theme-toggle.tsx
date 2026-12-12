@@ -14,7 +14,7 @@ export function ThemeToggle() {
   return (
     <button
       aria-label="Toggle theme"
-      className="grid size-8 place-items-center rounded-md border hover:bg-neutral-100 dark:hover:bg-neutral-900"
+      className="grid size-8 place-items-center rounded-md border hover:bg-tint-secondary"
       onClick={() => {
         const next = !dark;
         setDark(next);

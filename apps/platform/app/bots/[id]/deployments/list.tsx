@@ -44,13 +44,13 @@ export function DeploymentsList({ botId }: { botId: string }) {
               <StatusDot status={state === "READY" ? "live" : state === "ERROR" ? "error" : "waiting"} />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{deployment.url ?? id}</div>
-                <div className="text-xs text-neutral-500 dark:text-neutral-400">{created ? new Date(created).toLocaleString() : ""}</div>
+                <div className="text-xs text-text-secondary">{created ? new Date(created).toLocaleString() : ""}</div>
               </div>
-              <span className="text-xs capitalize text-neutral-500 dark:text-neutral-400">{state.toLowerCase()}</span>
+              <span className="text-xs capitalize text-text-secondary">{state.toLowerCase()}</span>
               {deployment.url ? <a target="_blank" href={`https://${deployment.url.replace(/^https?:\/\//, "")}`}><ExternalLink size={15} /></a> : null}
             </div>
           );
-        }) : !error ? <div className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No deployments found.</div> : null}
+        }) : !error ? <div className="p-8 text-center text-sm text-text-secondary">No deployments found.</div> : null}
       </div>
     </Card>
   );

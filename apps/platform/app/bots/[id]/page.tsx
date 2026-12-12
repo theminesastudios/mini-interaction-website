@@ -28,7 +28,7 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
               <h2 className="font-semibold">Runtime status</h2>
               <div className="mt-2 flex items-center gap-2 text-sm capitalize"><StatusDot status={bot.status} />{bot.status}</div>
             </div>
-            {bot.productionUrl ? <a target="_blank" href={bot.productionUrl} className="inline-flex items-center gap-1 text-sm text-neutral-500 dark:text-neutral-400 underline"><ExternalLink size={14} />Production</a> : null}
+            {bot.productionUrl ? <a target="_blank" href={bot.productionUrl} className="inline-flex items-center gap-1 text-sm text-text-secondary underline"><ExternalLink size={14} />Production</a> : null}
           </div>
         </Card>
         <Card className="p-5">
@@ -38,7 +38,7 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
               <div className="flex justify-between"><span>Database</span><span>{health.database ? "Connected" : "Unavailable"}</span></div>
               <div className="flex justify-between"><span>Discord token</span><span>{health.discordTokenValid ? "Valid" : "Invalid"}</span></div>
             </div>
-          ) : <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Health is available after deployment.</p>}
+          ) : <p className="mt-2 text-sm text-text-secondary">Health is available after deployment.</p>}
         </Card>
         <Card className="p-5">
           <h2 className="font-semibold">Recent deployments</h2>
@@ -46,9 +46,9 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
             {(deployments as Array<{ uid?: string; id?: string; state?: string; readyState?: string; created?: number; createdAt?: number }>).length ? (deployments as Array<{ uid?: string; id?: string; state?: string; readyState?: string; created?: number; createdAt?: number }>).map((deployment) => (
               <div key={deployment.uid ?? deployment.id} className="flex justify-between rounded-md border px-3 py-2">
                 <span className="font-mono text-xs">{String(deployment.uid ?? deployment.id).slice(0, 12)}</span>
-                <span className="text-neutral-500 dark:text-neutral-400">{deployment.readyState ?? deployment.state ?? "queued"}</span>
+                <span className="text-text-secondary">{deployment.readyState ?? deployment.state ?? "queued"}</span>
               </div>
-            )) : <p className="text-neutral-500 dark:text-neutral-400">No deployments yet.</p>}
+            )) : <p className="text-text-secondary">No deployments yet.</p>}
           </div>
         </Card>
         <Card className="p-5">
@@ -57,7 +57,7 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
             {bot.provisioning.map((step) => (
               <div key={step.id} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
                 <span>{step.label}</span>
-                <span className="capitalize text-neutral-500 dark:text-neutral-400">{step.status}</span>
+                <span className="capitalize text-text-secondary">{step.status}</span>
               </div>
             ))}
           </div>
@@ -67,7 +67,7 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
         <Card>
           <div className="border-b px-4 py-3">
             <h2 className="font-semibold">Connections</h2>
-            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Accounts and services used by this bot.</p>
+            <p className="mt-1 text-xs text-text-secondary">Accounts and services used by this bot.</p>
           </div>
           {[
             ["Discord", bot.applicationId ? `Application ${bot.applicationId} validated` : "Waiting for application validation"],
@@ -77,15 +77,15 @@ export default async function BotOverview({ params }: { params: Promise<{ id: st
             <div key={name} className="flex items-center justify-between gap-3 border-b px-4 py-3 last:border-b-0">
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium">{name}</div>
-                <div className="truncate text-xs text-neutral-500 dark:text-neutral-400">{detail}</div>
+                <div className="truncate text-xs text-text-secondary">{detail}</div>
               </div>
-              <span className="shrink-0 rounded-full border px-2 py-1 text-xs text-neutral-500 dark:text-neutral-400">{name === "Vercel" && !connection ? "Missing" : "Connected"}</span>
+              <span className="shrink-0 rounded-full border px-2 py-1 text-xs text-text-secondary">{name === "Vercel" && !connection ? "Missing" : "Connected"}</span>
             </div>
           ))}
         </Card>
         <Card className="p-5">
           <h2 className="font-semibold">Invite link</h2>
-          {invite ? <a target="_blank" href={invite} className="mt-3 inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm"><Copy size={14} />Open Discord invite</a> : <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Available after validation.</p>}
+          {invite ? <a target="_blank" href={invite} className="mt-3 inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm"><Copy size={14} />Open Discord invite</a> : <p className="mt-2 text-sm text-text-secondary">Available after validation.</p>}
         </Card>
         <Card className="p-5">
           <h2 className="font-semibold">Next steps</h2>

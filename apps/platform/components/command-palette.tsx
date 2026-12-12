@@ -45,14 +45,14 @@ export function CommandPalette() {
   const items = [...destinations, ...bots].filter(([label]) => label.toLowerCase().includes(query.toLowerCase()));
   return (
     <div className="fixed inset-0 z-50 bg-black/40 p-4 pt-[18vh]" onClick={() => setOpen(false)}>
-      <div className="mx-auto max-w-lg rounded-lg border bg-white shadow-sm dark:bg-black" onClick={(event) => event.stopPropagation()}>
+      <div className="mx-auto max-w-lg rounded-lg border bg-bg-elevated shadow-sm " onClick={(event) => event.stopPropagation()}>
         <div className="flex items-center gap-2 border-b px-3">
-          <Search size={16} className="text-neutral-500 dark:text-neutral-400" />
+          <Search size={16} className="text-text-secondary" />
           <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Go to..." className="h-11 flex-1 bg-transparent text-sm" />
         </div>
         <div className="p-1">
           {items.map(([label, href]) => (
-            <button key={href} className="flex w-full rounded-md px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900" onClick={() => { setOpen(false); router.push(href); }}>
+            <button key={href} className="flex w-full rounded-md px-3 py-2 text-left text-sm hover:bg-tint-secondary" onClick={() => { setOpen(false); router.push(href); }}>
               {label}
             </button>
           ))}

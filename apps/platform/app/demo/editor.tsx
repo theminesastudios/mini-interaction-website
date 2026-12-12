@@ -19,7 +19,7 @@ export function DemoCommandEditor() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-semibold">Command editor</h2>
-            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Local demo state only. Live bots save through the runtime admin API without a redeploy.</p>
+            <p className="mt-1 text-sm text-text-secondary">Local demo state only. Live bots save through the runtime admin API without a redeploy.</p>
           </div>
           <Button type="button" onClick={() => setSaved(true)}>Save command</Button>
         </div>
@@ -52,7 +52,7 @@ export function DemoCommandEditor() {
         </div>
         <div className="mt-4 rounded-md border p-3 text-sm">
           <div className="font-medium">Button flow</div>
-          <ol className="mt-2 grid gap-1 text-neutral-600 dark:text-neutral-400">
+          <ol className="mt-2 grid gap-1 text-neutral-600 dark:text-text-disabled">
             <li>1. Reply with an interactive message</li>
             <li>2. Wait for “Member role”</li>
             <li>3. Run addRole for the pressing member</li>

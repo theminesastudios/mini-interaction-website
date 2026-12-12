@@ -1,36 +1,233 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
+
+/**
+ * neo-ui design tokens — measured 1:1 from Devin's production UI.
+ * Colors are stored as RGB triplets so opacity modifiers work: rgb(var(--bg-page) / 0.5)
+ */
 
 :root {
   color-scheme: light;
-  --background: #fafafa;
-  --foreground: #0a0a0a;
-  --muted: #f5f5f5;
-  --border: #e5e5e5;
+
+  /* surfaces */
+  --bg-page: 252 252 252;
+  --bg-wash: 248 248 248;
+  --bg-elevated: 255 255 255;
+  --bg-elevated-wax: 255 255 255 / 0.94;
+  --bg-elevated-transparent: 255 255 255;
+  --bg-scrim: 0 0 0 / 0.12;
+  --bg-scrim-strong: 0 0 0 / 0.5;
+
+  /* text */
+  --text-primary: 25 25 25;
+  --text-primary-strong: 0 0 0;
+  --text-primary-inverse: 255 255 255;
+  --text-secondary: 25 25 25 / 0.56;
+  --text-disabled: 25 25 25 / 0.4;
+
+  /* borders */
+  --border-primary: 0 0 0 / 0.08;
+  --border-secondary: 0 0 0 / 0.06;
+  --border-primary-strong: 0 0 0;
+
+  /* tints (hover/active fills) */
+  --tint-primary: 0 0 0 / 0.08;
+  --tint-secondary: 0 0 0 / 0.06;
+  --tint-tertiary: 0 0 0 / 0.04;
+
+  /* accent */
+  --accent-primary: 35 110 220;
+  --tint-accent-secondary: 49 124 255 / 0.08;
+  --bg-accent-neutral: 54 54 54;
+
+  /* status colors */
+  --text-red: 180 35 35;
+  --text-green: 0 122 69;
+  --text-orange: 150 80 20;
+  --text-blue: 30 100 200;
+  --text-purple: 149 108 222;
+  --text-link: 13 133 185 / 0.85;
+  --text-link-strong: 30 152 206;
+  --tint-red: 245 59 58 / 0.12;
+  --tint-green: 62 237 155 / 0.2;
+  --tint-orange: 245 142 58 / 0.12;
+  --tint-blue: 51 125 244 / 0.1;
+  --tint-purple: 149 108 222 / 0.12;
+  --bg-destructive: 220 45 45;
+
+  /* shadows */
+  --shadow-color-sm: 0 0 0 / 0.05;
+  --shadow-color-base: 0 0 0 / 0.06;
+  --shadow-color-lg: 0 0 0 / 0.1;
+  --shadow-color-2xl: 0 0 0 / 0.25;
+  --shadow-L1: 0px 1px 2px 0px rgb(var(--shadow-color-sm));
+  --shadow-L2: 0px 1px 3px 0px rgb(var(--shadow-color-base)), 0px 1px 2px 0px #0000000f;
+  --shadow-L2-border: 0 0 0 0.5px rgb(var(--border-secondary)), 0px 1px 3px 0px rgb(var(--shadow-color-base)), 0px 1px 2px 0px #0000000f;
+  --shadow-L3: 0px 10px 15px -3px #0000000f;
+  --shadow-L4: 0px 25px 50px -12px rgb(var(--shadow-color-2xl));
+  --shadow-inner: inset 1px 1px 1px 0px #0000001a;
+
+  /* layout frame (desktop app ground) */
+  --layout-ground: 237 237 237;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #000000;
-  --foreground: #fafafa;
-  --muted: #111111;
-  --border: #262626;
+
+  --bg-page: 20 20 20;
+  --bg-wash: 25 25 25;
+  --bg-elevated: 31 31 31;
+  --bg-elevated-wax: 31 31 31 / 0.94;
+  --bg-elevated-transparent: 255 255 255 / 0.05;
+  --bg-scrim: 0 0 0 / 0.32;
+  --bg-scrim-strong: 0 0 0 / 0.5;
+
+  --text-primary: 255 255 255 / 0.9;
+  --text-primary-strong: 255 255 255;
+  --text-primary-inverse: 0 0 0;
+  --text-secondary: 255 255 255 / 0.52;
+  --text-disabled: 255 255 255 / 0.4;
+
+  --border-primary: 255 255 255 / 0.08;
+  --border-secondary: 255 255 255 / 0.04;
+  --border-primary-strong: 255 255 255;
+
+  --tint-primary: 255 255 255 / 0.08;
+  --tint-secondary: 255 255 255 / 0.05;
+  --tint-tertiary: 255 255 255 / 0.03;
+
+  --accent-primary: 35 110 220;
+  --tint-accent-secondary: 68 137 255 / 0.05;
+  --bg-accent-neutral: 249 249 249;
+
+  --text-red: 245 59 58;
+  --text-green: 0 236 126;
+  --text-orange: 245 142 58;
+  --text-blue: 51 125 244;
+  --text-purple: 149 108 222;
+  --text-link: 62 184 237 / 0.85;
+  --text-link-strong: 62 184 237;
+  --tint-green: 0 236 126 / 0.08;
+  --tint-orange: 245 142 58 / 0.08;
+
+  --shadow-color-sm: 0 0 0 / 0.2;
+  --shadow-color-base: 0 0 0 / 0.25;
+  --shadow-color-lg: 0 0 0 / 0.3;
+  --shadow-color-2xl: 0 0 0 / 0.5;
+  --shadow-L3: 0px 10px 15px -3px #000000a3;
+  --shadow-inner: inset 0px -1px 1px 0px #ffffff0a;
 }
+
+
+/* theme-inverse flips the token set inside a subtree — Devin uses this for
+   the send pill: dark surfaces in light mode, light surfaces in dark mode */
+.theme-inverse {
+  --bg-elevated: 31 31 31;
+  --text-primary: 255 255 255 / 0.9;
+  --text-secondary: 255 255 255 / 0.52;
+  --tint-primary: 255 255 255 / 0.08;
+  --tint-secondary: 255 255 255 / 0.05;
+  --border-primary: 255 255 255 / 0.08;
+  --border-secondary: 255 255 255 / 0.04;
+}
+
+.dark .theme-inverse {
+  --bg-elevated: 255 255 255;
+  --text-primary: 25 25 25;
+  --text-secondary: 25 25 25 / 0.56;
+  --tint-primary: 0 0 0 / 0.08;
+  --tint-secondary: 0 0 0 / 0.06;
+  --border-primary: 0 0 0 / 0.08;
+  --border-secondary: 0 0 0 / 0.06;
+}
+
+@theme inline {
+  /* surface colors → bg-bg-page, bg-bg-elevated, … */
+  --color-bg-page: rgb(var(--bg-page));
+  --color-bg-wash: rgb(var(--bg-wash));
+  --color-bg-elevated: rgb(var(--bg-elevated));
+  --color-bg-elevated-wax: rgb(var(--bg-elevated-wax));
+  --color-bg-elevated-transparent: rgb(var(--bg-elevated-transparent));
+  --color-bg-scrim: rgb(var(--bg-scrim));
+  --color-bg-accent-neutral: rgb(var(--bg-accent-neutral));
+
+  /* text colors → text-text-primary, … */
+  --color-text-primary: rgb(var(--text-primary));
+  --color-text-primary-strong: rgb(var(--text-primary-strong));
+  --color-text-primary-inverse: rgb(var(--text-primary-inverse));
+  --color-text-secondary: rgb(var(--text-secondary));
+  --color-text-disabled: rgb(var(--text-disabled));
+
+  /* border colors → border-border-primary, … */
+  --color-border-primary: rgb(var(--border-primary));
+  --color-border-secondary: rgb(var(--border-secondary));
+
+  /* tints → bg-tint-primary, … */
+  --color-tint-primary: rgb(var(--tint-primary));
+  --color-tint-secondary: rgb(var(--tint-secondary));
+  --color-tint-tertiary: rgb(var(--tint-tertiary));
+
+  /* accent + status */
+  --color-accent-primary: rgb(var(--accent-primary));
+  --color-tint-accent-secondary: rgb(var(--tint-accent-secondary));
+  --color-text-red: rgb(var(--text-red));
+  --color-text-green: rgb(var(--text-green));
+  --color-text-orange: rgb(var(--text-orange));
+  --color-text-blue: rgb(var(--text-blue));
+  --color-text-purple: rgb(var(--text-purple));
+  --color-tint-red: rgb(var(--tint-red));
+  --color-tint-green: rgb(var(--tint-green));
+  --color-tint-orange: rgb(var(--tint-orange));
+  --color-tint-blue: rgb(var(--tint-blue));
+  --color-tint-purple: rgb(var(--tint-purple));
+  --color-destructive: rgb(var(--bg-destructive));
+
+  /* shadows → shadow-l1 … shadow-l4 */
+  --shadow-l1: var(--shadow-L1);
+  --shadow-l2: var(--shadow-L2);
+  --shadow-l2-border: var(--shadow-L2-border);
+  --shadow-l3: var(--shadow-L3);
+  --shadow-l4: var(--shadow-L4);
+
+  /* type */
+  --font-ui: var(--font-inter), "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-code: var(--font-geist-mono), "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  /* text sizes mirror Devin's 13px-base scale */
+  --text-xs: 0.6875rem; /* 11px */
+  --text-sm: 0.75rem; /* 12px */
+  --text-13: 0.8125rem; /* 13px — the UI base size */
+  --text-md: 0.875rem; /* 14px */
+  --text-15: 0.9375rem; /* 15px */
+  --text-lg: 1.0625rem; /* 17px */
+  --text-xl: 1.25rem; /* 20px */
+}
+
+body {
+  background: rgb(var(--bg-page));
+  color: rgb(var(--text-primary));
+  font-family: var(--font-inter), "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv01", "cv10", "ss07", "ss08";
+  -webkit-font-smoothing: antialiased;
+  font-size: 0.8125rem;
+}
+
 
 html, body {
   min-height: 100%;
-  background: var(--background);
-  color: var(--foreground);
+}
+
+body {
+  background: rgb(var(--bg-page));
+  color: rgb(var(--text-primary));
 }
 
 * {
-  border-color: var(--border);
+  border-color: rgb(var(--border-secondary));
 }
 
 ::-webkit-scrollbar {
@@ -38,27 +235,20 @@ html, body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #525252;
+  background: rgb(var(--text-secondary));
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
 
 ::selection {
-  background: #0a0a0a;
-  color: #ffffff;
-}
-.dark ::selection {
-  background: #fafafa;
-  color: #0a0a0a;
+  background: rgb(var(--accent-primary));
+  color: white;
 }
 
 :focus-visible {
-  outline: 2px solid #525252;
+  outline: 2px solid rgb(var(--accent-primary));
   outline-offset: 2px;
-}
-.dark :focus-visible {
-  outline-color: #d4d4d4;
 }
 
 button, a, input, select, textarea {

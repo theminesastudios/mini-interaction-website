@@ -105,7 +105,7 @@ export function NewBotWizard() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold">{bot.name}</h2>
-            <p className="mt-1 text-sm capitalize text-neutral-500 dark:text-neutral-400">{bot.status}</p>
+            <p className="mt-1 text-sm capitalize text-text-secondary">{bot.status}</p>
           </div>
           {bot.status === "live" && invite ? <a className="text-sm underline" href={invite} target="_blank">Invite bot</a> : null}
         </div>
@@ -125,7 +125,7 @@ export function NewBotWizard() {
       {bot.status === "waiting" && bot.marketplaceUrl ? (
         <Card className="border-amber-500/40 p-5">
           <h3 className="font-medium">Waiting for database</h3>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Vercel's native MongoDB Atlas integration requires a Marketplace confirmation in the Vercel dashboard. Add it to this project, then keep this page open.</p>
+          <p className="mt-1 text-sm text-text-secondary">Vercel's native MongoDB Atlas integration requires a Marketplace confirmation in the Vercel dashboard. Add it to this project, then keep this page open.</p>
           <a href={bot.marketplaceUrl} target="_blank" className="mt-3 inline-flex items-center gap-1 text-sm underline"><ExternalLink size={14} />Open MongoDB Atlas in Vercel Marketplace</a>
         </Card>
       ) : null}
@@ -133,7 +133,7 @@ export function NewBotWizard() {
       {bot.status === "error" ? (
         <Card className="border-red-500/40 p-5">
           <h3 className="font-medium text-red-700 dark:text-red-300">Provisioning stopped</h3>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Fix the failed step, then resume. Your existing Vercel project is reused; no duplicate project is created.</p>
+          <p className="mt-1 text-sm text-text-secondary">Fix the failed step, then resume. Your existing Vercel project is reused; no duplicate project is created.</p>
           <Button className="mt-4" onClick={resume} disabled={busy}>Resume</Button>
         </Card>
       ) : null}
@@ -141,7 +141,7 @@ export function NewBotWizard() {
       {bot.status === "live" ? (
         <Card className="border-emerald-500/40 p-5">
           <h3 className="font-medium text-emerald-700 dark:text-emerald-300">Bot is live</h3>
-          <p className="mt-1 break-all text-sm text-neutral-500 dark:text-neutral-400">{bot.productionUrl}</p>
+          <p className="mt-1 break-all text-sm text-text-secondary">{bot.productionUrl}</p>
           <div className="mt-4 flex gap-2">
             <Link href={`/bots/${bot.id}/commands`} className="inline-flex h-9 items-center rounded-md bg-black px-3 text-sm font-medium text-white dark:bg-white dark:text-black">Create commands</Link>
             {invite ? <a href={invite} target="_blank" className="inline-flex h-9 items-center rounded-md border px-3 text-sm">Invite to Discord</a> : null}
@@ -159,13 +159,13 @@ function StepRow({ step }: { step: Step }) {
       ? <XCircle size={17} className="text-red-700 dark:text-red-300" />
       : step.status === "running" || step.status === "waiting"
         ? <Loader2 size={17} className="animate-spin text-amber-700 dark:text-amber-300" />
-        : <Circle size={17} className="text-neutral-400" />;
+        : <Circle size={17} className="text-text-disabled" />;
   return (
     <div className="flex items-start gap-3 text-sm">
       <span className="mt-0.5">{icon}</span>
       <div>
         <div>{step.label}</div>
-        {step.detail ? <div className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{step.detail}</div> : null}
+        {step.detail ? <div className="mt-0.5 text-xs text-text-secondary">{step.detail}</div> : null}
       </div>
     </div>
   );

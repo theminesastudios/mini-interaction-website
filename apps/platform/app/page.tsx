@@ -13,7 +13,7 @@ export default async function BotsPage({ searchParams }: { searchParams?: Promis
       <DashboardShell user={user}>
         <Card className="p-8 text-center">
           <h1 className="text-lg font-semibold">Platform database is not configured</h1>
-          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Set MONGODB_URI for this deployment before signing in or creating bots.</p>
+          <p className="mt-2 text-sm text-text-secondary">Set MONGODB_URI for this deployment before signing in or creating bots.</p>
         </Card>
       </DashboardShell>
     );

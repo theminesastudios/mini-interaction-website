@@ -127,7 +127,7 @@ export function CommandsEditor({ botId }: { botId: string }) {
                 <Button onClick={save} disabled={saving}><Save size={15} />{saving ? "Saving..." : "Save"}</Button>
               </div>
             </div>
-            {notice ? <div className="mb-4 rounded-md border bg-neutral-50 px-3 py-2 text-sm dark:bg-neutral-950">{notice}</div> : null}
+            {notice ? <div className="mb-4 rounded-md border bg-neutral-50 px-3 py-2 text-sm ">{notice}</div> : null}
             <div className="grid gap-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Command name" hint="lowercase, 1-32 characters">
@@ -142,7 +142,7 @@ export function CommandsEditor({ botId }: { botId: string }) {
               <section className="grid gap-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold">Steps</h3>
-                  <span className="text-xs text-neutral-500 dark:text-neutral-400">Executed top to bottom</span>
+                  <span className="text-xs text-text-secondary">Executed top to bottom</span>
                 </div>
                 <StepsEditor
                   steps={selected.steps}
@@ -153,7 +153,7 @@ export function CommandsEditor({ botId }: { botId: string }) {
             </div>
           </Card>
         ) : (
-          <Card className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">Select a command or create /hello.</Card>
+          <Card className="p-8 text-center text-sm text-text-secondary">Select a command or create /hello.</Card>
         )}
       </div>
 
@@ -196,14 +196,14 @@ function StepsEditor({ steps, onChange, depth = 0 }: { steps: Step[]; onChange: 
     onChange(next);
   }
   return (
-    <div className={`grid gap-3 ${depth ? "ml-4 rounded-md border bg-neutral-50/70 p-2 dark:bg-neutral-950/50" : ""}`}>
+    <div className={`grid gap-3 ${depth ? "ml-4 rounded-md border bg-tint-tertiary p-2" : ""}`}>
       {steps.map((step, index) => (
         <div key={index} className="grid gap-3 rounded-md border p-3">
           <div className="flex items-center gap-2">
             <Select value={step.type} onChange={(event) => update(index, defaultStep(event.target.value as Step["type"]))} className="max-w-44">
               {(["reply", "showModal", "addRole", "removeRole", "sendMessage", "setData", "if"] as const).map((type) => <option key={type} value={type}>{type}</option>)}
             </Select>
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">Step {index + 1}</span>
+            <span className="text-xs text-text-secondary">Step {index + 1}</span>
             <Button variant="ghost" className="ml-auto" onClick={() => onChange(steps.filter((_, item) => item !== index))}><Trash2 size={14} /></Button>
           </div>
           <StepFields step={step} onChange={(next) => update(index, next)} depth={depth} />
@@ -253,9 +253,9 @@ function StepFields({ step, onChange, depth }: { step: Step; onChange: (step: St
         <Select value={step.op} onChange={(event) => onChange({ ...step, op: event.target.value as never })}>{["eq", "neq", "contains", "gt", "lt"].map((op) => <option key={op}>{op}</option>)}</Select>
         <Input value={step.right} onChange={(event) => onChange({ ...step, right: event.target.value })} />
       </div>
-      <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Then</div>
+      <div className="text-xs font-medium text-text-secondary">Then</div>
       <StepsEditor steps={step.then} onChange={(then) => onChange({ ...step, then })} depth={depth + 1} />
-      <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Else</div>
+      <div className="text-xs font-medium text-text-secondary">Else</div>
       <StepsEditor steps={step.else ?? []} onChange={(elseSteps) => onChange({ ...step, else: elseSteps })} depth={depth + 1} />
     </div>
   );
@@ -334,7 +334,7 @@ function ButtonsEditor({ buttons, onChange }: { buttons: ButtonDef[]; onChange: 
           {button.style === "link" ? <Input value={button.url ?? ""} placeholder="https://example.com" onChange={(event) => { const next = [...buttons]; next[index] = { ...button, url: event.target.value || undefined }; onChange(next); }} /> : null}
         </div>
       ))}
-      <p className="text-xs text-neutral-500 dark:text-neutral-400">Add a matching component handler below with the same custom id.</p>
+      <p className="text-xs text-text-secondary">Add a matching component handler below with the same custom id.</p>
     </div>
   );
 }
@@ -390,10 +390,10 @@ function DiscordPreview({ command }: { command: CommandDef | null }) {
               <span className="grid size-8 place-items-center rounded-full bg-indigo-500 text-xs font-semibold">MB</span>
               <span className="font-medium text-indigo-300">mini bot</span>
               <span className="rounded bg-indigo-500/30 px-1 text-[10px] text-indigo-200">APP</span>
-              <span className="text-xs text-neutral-400">today</span>
+              <span className="text-xs text-white/40">today</span>
             </div>
             <div className="mb-2 text-sm text-neutral-300"><span className="text-indigo-300">/{command.name || "hello"}</span> command</div>
-            <div className="max-w-full whitespace-pre-wrap break-words text-[15px] leading-6 text-neutral-100">{content || <span className="italic text-neutral-400">No message content</span>}</div>
+            <div className="max-w-full whitespace-pre-wrap break-words text-[15px] leading-6 text-neutral-100">{content || <span className="italic text-white/40">No message content</span>}</div>
             {reply?.embeds?.length ? (
               <div className="mt-3 grid max-w-md gap-2">
                 {reply.embeds.slice(0, 2).map((embed, index) => (
@@ -409,9 +409,9 @@ function DiscordPreview({ command }: { command: CommandDef | null }) {
                 {reply.buttons.slice(0, 5).map((button) => <span key={button.customId} className="rounded bg-[#5865f2] px-3 py-1.5 text-sm">{button.label}</span>)}
               </div>
             ) : null}
-            {reply?.ephemeral ? <div className="mt-3 text-xs italic text-neutral-400">Only you can see this message</div> : null}
+            {reply?.ephemeral ? <div className="mt-3 text-xs italic text-white/40">Only you can see this message</div> : null}
           </div>
-        ) : <div className="text-sm text-neutral-400">Select a command to preview it.</div>}
+        ) : <div className="text-sm text-white/40">Select a command to preview it.</div>}
       </div>
     </Card>
   );

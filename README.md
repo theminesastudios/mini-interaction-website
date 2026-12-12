@@ -1,6 +1,6 @@
 # mini bots
 
-A Vercel-style hosted Discord bot platform built on `mini-interactions`. Non-developers sign in with Discord, connect Vercel, paste a bot token, and edit slash commands through forms. The bot runtime runs in the user's own Vercel project; the platform is only the control plane.
+A Devin-style hosted Discord bot platform built on `mini-interactions` and the `neo-ui` component language. Non-developers sign in with Discord, connect Vercel, paste a bot token, and edit slash commands through forms. The bot runtime runs in the user's own Vercel project; the platform is only the control plane.
 
 ## Repository layout
 

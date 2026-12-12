@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bot, ChevronsUpDown, Plus } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { BotIcon, HelpCircleIcon, Home01Icon, PlugIcon, Search01Icon, Settings01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import type { SessionUser } from "@/lib/session";
 import { ThemeToggle } from "./theme-toggle";
 import { CommandPalette } from "./command-palette";
@@ -9,7 +14,10 @@ import { Toaster } from "./toaster";
 import { OpenCommandPalette } from "./open-command-palette";
 import { SideNav, type SideNavItem } from "./side-nav";
 import { ShellTitle } from "./shell-title";
-import { UserMenu } from "./user-menu";
+import { ShellBotList } from "./shell-bot-list";
+import { AppShell, AppShellMain, AppShellRail, AppShellSidebar } from "./neo/devin/app-shell";
+import { AppRail } from "./neo/devin/app-rail";
+import { Avatar } from "./neo/ui/avatar";
 
 const defaultNav: SideNavItem[] = [
   { label: "Bots", href: "/", icon: "bots" },
@@ -17,48 +25,80 @@ const defaultNav: SideNavItem[] = [
   { label: "Settings", href: "/settings", icon: "settings" },
 ];
 
+function railIcon(icon: typeof Home01Icon) {
+  return <HugeiconsIcon icon={icon} size={18} strokeWidth={1.5} />;
+}
+
 export function DashboardShell({ user, children, navItems = defaultNav }: { user: SessionUser; children: ReactNode; navItems?: SideNavItem[] }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const openPalette = () => window.dispatchEvent(new Event("mini-bot-open-palette"));
+  const activeRail = pathname === "/integrations" ? "integrations" : pathname === "/settings" ? "settings" : pathname.startsWith("/bots") ? "bots" : "home";
+  const contextualNav = navItems !== defaultNav;
+
   return (
-    <div className="min-h-screen bg-neutral-50 text-black dark:bg-black dark:text-white">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r bg-white dark:bg-neutral-950 lg:flex">
-        <Link href="/settings" className="flex h-14 items-center gap-2 px-3 hover:bg-neutral-100 dark:hover:bg-neutral-900">
-          {user.avatar ? <img src={user.avatar} alt="" className="size-6 rounded-full" /> : <span className="grid size-6 place-items-center rounded-full bg-black text-xs font-medium text-white dark:bg-white dark:text-black">{user.name.slice(0, 1).toUpperCase()}</span>}
-          <span className="max-w-28 truncate text-sm font-medium">{user.name}</span>
-          <span className="rounded-full border bg-neutral-100 px-1.5 py-0.5 text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">Personal</span>
-          <ChevronsUpDown size={14} className="ml-auto text-neutral-400" />
-        </Link>
-        <div className="px-3 pb-2">
+    <AppShell>
+      <AppShellRail className="hidden lg:flex">
+        <AppRail
+          activeKey={activeRail}
+          items={[
+            { key: "home", label: "Home", icon: railIcon(Home01Icon), onClick: () => router.push("/") },
+            { key: "bots", label: "Bots", icon: railIcon(BotIcon), onClick: () => router.push("/") },
+            { key: "search", label: "Search", icon: railIcon(Search01Icon), onClick: openPalette },
+            { key: "integrations", label: "Integrations", icon: railIcon(PlugIcon), onClick: () => router.push("/integrations") },
+          ]}
+          bottomItems={[
+            { key: "help", label: "Help", icon: railIcon(HelpCircleIcon), onClick: () => window.open("https://docs.devin.ai", "_blank") },
+            { key: "customizations", label: "Customizations", icon: railIcon(SparklesIcon), onClick: () => router.push("/settings") },
+            { key: "settings", label: "Settings", icon: railIcon(Settings01Icon), onClick: () => router.push("/settings") },
+          ]}
+          avatar={(
+            <Link href="/settings" aria-label="Account settings" className="mt-0.5">
+              {user.avatar ? <img src={user.avatar} alt="" className="size-7 rounded-full object-cover" /> : <Avatar alt={user.name} size="sm" shape="round" fallback={user.name.slice(0, 1).toUpperCase()} className="size-7" />}
+            </Link>
+          )}
+        />
+      </AppShellRail>
+
+      <AppShellSidebar className="hidden lg:flex">
+        <div className="flex items-center gap-2 px-3.5 pb-2 pt-3">
+          {user.avatar ? <img src={user.avatar} alt="" className="size-[18px] rounded-[3px] object-cover" /> : <Avatar alt={user.name} size="xs" fallback={user.name.slice(0, 1).toUpperCase()} />}
+          <span className="min-w-0 flex-1 truncate text-md font-semibold text-text-primary-strong">{user.name}</span>
+          <span className="rounded-md bg-tint-tertiary px-1.5 py-0.5 text-sm text-text-secondary">Personal</span>
+        </div>
+        <div className="px-2.5 pb-2">
           <OpenCommandPalette />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <SideNav items={navItems} />
-        </div>
-        <UserMenu user={user} />
-      </aside>
+        {contextualNav ? (
+          <div className="border-b border-border-secondary pb-2">
+            <SideNav items={navItems} />
+          </div>
+        ) : null}
+        <ShellBotList />
+      </AppShellSidebar>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 border-b bg-neutral-50/95 backdrop-blur dark:bg-black/95">
+      <AppShellMain>
+        <header className="sticky top-0 z-30 border-b border-border-secondary bg-bg-page/95 backdrop-blur">
           <div className="relative flex h-12 items-center gap-2 px-3 sm:px-4 lg:px-5">
-            <Link href="/" aria-label="mini bots home" className="grid size-8 place-items-center rounded-md lg:hidden">
-              <span className="grid size-7 place-items-center rounded-md bg-black text-white dark:bg-white dark:text-black"><Bot size={15} /></span>
-            </Link>
             <div className="min-w-0 flex-1">
               <BotSwitcher />
             </div>
             <ShellTitle />
             <div className="flex flex-1 items-center justify-end gap-2">
               <ThemeToggle />
-              <Link href="/new" className="hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium hover:bg-neutral-200/70 dark:hover:bg-neutral-900 sm:inline-flex">
+              <Link href="/new" className="hidden h-8 items-center gap-1.5 rounded-lg px-2.5 text-13 font-medium text-text-secondary transition-colors hover:bg-tint-secondary hover:text-text-primary sm:inline-flex">
                 <Plus size={15} />Create New
               </Link>
             </div>
           </div>
-          <SideNav items={navItems} mobile />
+          {contextualNav ? <SideNav items={navItems} mobile /> : null}
         </header>
-        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
-      </div>
+        <main className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        </main>
+      </AppShellMain>
       <CommandPalette />
       <Toaster />
-    </div>
+    </AppShell>
   );
 }

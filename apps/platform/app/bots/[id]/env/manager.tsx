@@ -67,21 +67,21 @@ export function EnvManager({ botId }: { botId: string }) {
       <Card>
         <div className="flex gap-5 border-b px-4 pt-3 text-sm">
           <span className="-mb-px border-b-2 border-black pb-2 font-medium dark:border-white">Create new</span>
-          <span className="pb-2 text-neutral-500 dark:text-neutral-400">USER variables</span>
+          <span className="pb-2 text-text-secondary">USER variables</span>
         </div>
         <div className="border-b px-4 py-4">
           <div className="text-sm font-medium">Sensitive</div>
-          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">If enabled, the value is hidden after creation. Environment changes apply on the next deployment.</p>
+          <p className="mt-1 text-sm text-text-secondary">If enabled, the value is hidden after creation. Environment changes apply on the next deployment.</p>
           <button type="button" role="switch" aria-checked={sensitive} className="mt-3 flex items-center gap-2 text-sm" onClick={() => setSensitive((value) => !value)}>
-            <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${sensitive ? "bg-black dark:bg-white" : "bg-neutral-300 dark:bg-neutral-700"}`}>
-              <span className={`size-5 rounded-full bg-white shadow transition dark:bg-black ${sensitive ? "translate-x-5" : "translate-x-0"}`} />
+            <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${sensitive ? "bg-black dark:bg-white" : "bg-tint-primary"}`}>
+              <span className={`size-5 rounded-full bg-bg-page shadow transition  ${sensitive ? "translate-x-5" : "translate-x-0"}`} />
             </span>
             {sensitive ? "Enabled" : "Disabled"}
           </button>
         </div>
         <div className="border-b px-4 py-4">
           <div className="text-sm font-medium">Environments</div>
-          <div className="mt-3 flex h-10 items-center rounded-md border bg-white px-3 text-sm dark:bg-black">All Environments</div>
+          <div className="mt-3 flex h-10 items-center rounded-md border bg-bg-elevated px-3 text-sm ">All Environments</div>
         </div>
         <div className="px-4 py-4">
           <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
@@ -92,7 +92,7 @@ export function EnvManager({ botId }: { botId: string }) {
               {editing ? <Button variant="secondary" onClick={() => { setEditing(null); setKey("USER_WELCOME_TEXT"); setValue(""); setSensitive(false); }}>Cancel</Button> : null}
             </div>
           </div>
-          {notice ? <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{notice}</p> : null}
+          {notice ? <p className="mt-3 text-sm text-text-secondary">{notice}</p> : null}
         </div>
       </Card>
 
@@ -102,14 +102,14 @@ export function EnvManager({ botId }: { botId: string }) {
           {items.length ? items.map((item) => (
             <div key={item.key} className="grid gap-2 px-4 py-3 sm:grid-cols-[1fr_1fr_110px_72px] sm:items-center">
               <code className="text-sm">{item.key}</code>
-              <span className="break-all text-sm text-neutral-500 dark:text-neutral-400">{item.sensitive ? "••••••••" : item.value ?? ""}</span>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">{item.sensitive ? "Sensitive" : "Plain"}</span>
+              <span className="break-all text-sm text-text-secondary">{item.sensitive ? "••••••••" : item.value ?? ""}</span>
+              <span className="text-xs text-text-secondary">{item.sensitive ? "Sensitive" : "Plain"}</span>
               <div className="flex gap-1">
                 <Button variant="ghost" aria-label={`Edit ${item.key}`} onClick={() => { setEditing(item.key); setKey(item.key); setValue(""); setSensitive(Boolean(item.sensitive)); }}><Pencil size={14} /></Button>
                 <Button variant="ghost" aria-label={`Delete ${item.key}`} onClick={() => remove(item)}><Trash2 size={14} /></Button>
               </div>
             </div>
-          )) : !loadError ? <div className="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">No USER_* variables yet.</div> : null}
+          )) : !loadError ? <div className="p-8 text-center text-sm text-text-secondary">No USER_* variables yet.</div> : null}
         </div>
       </Card>
     </div>
