@@ -87,7 +87,7 @@ function Brand() {
       <img src="/assets/mini-interaction.svg" alt="" className="h-5 w-auto shrink-0" />
       <span className="grid gap-0.5">
         <strong className="text-[13px] leading-none tracking-tight">mini-interaction</strong>
-        <span className="text-[11px] leading-none text-muted-foreground">Docs & builder</span>
+        <span className="text-[11px] leading-none text-muted-foreground">Docs</span>
       </span>
     </a>
   );
@@ -209,9 +209,6 @@ export default function DocsPage() {
       </ScrollArea>
       <Separator />
       <div className="grid gap-1 pb-2">
-        <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
-          <a href="#/builder"><Component className="size-4" /> Visual builder</a>
-        </Button>
         <Button asChild variant="ghost" size="sm" className="justify-start rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <a href="https://github.com/theminesastudios/mini-interaction" target="_blank" rel="noreferrer"><ExternalLink className="size-4" /> Library</a>
         </Button>

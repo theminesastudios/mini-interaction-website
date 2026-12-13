@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Component, Copy, ExternalLink } from "lucide-react";
+import { ArrowRight, BookOpen, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
@@ -37,9 +37,6 @@ export default function HomePage() {
             <Button asChild variant="ghost" size="sm" className="hidden rounded-md text-muted-foreground hover:bg-accent hover:text-foreground sm:inline-flex">
               <a href="#/docs/overview"><BookOpen className="size-4" /> Docs</a>
             </Button>
-            <Button asChild variant="ghost" size="sm" className="hidden rounded-md text-muted-foreground hover:bg-accent hover:text-foreground sm:inline-flex">
-              <a href="#/builder"><Component className="size-4" /> Builder</a>
-            </Button>
             <Button asChild size="sm" className="rounded-md">
               <a href="https://github.com/theminesastudios/mini-interaction" target="_blank" rel="noreferrer">GitHub</a>
             </Button>
@@ -61,9 +58,6 @@ export default function HomePage() {
               <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 <Button asChild size="lg" className="w-full rounded-md sm:w-auto">
                   <a href="#/docs/overview">Read the docs <ArrowRight className="size-4" /></a>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="w-full rounded-md border-input bg-background hover:bg-accent sm:w-auto">
-                  <a href="#/builder">Open visual builder</a>
                 </Button>
               </div>
             </div>
@@ -92,9 +86,8 @@ export default function HomePage() {
 
           {[
             { href: "#/docs/overview", icon: BookOpen, title: "Docs", body: "Guides, API reference, deployment, OAuth, database, webhooks, and recipes." },
-            { href: "#/builder", icon: Component, title: "Builder", body: "Compose commands, components, and interaction flows in the visual canvas." },
           ].map((item) => (
-            <a key={item.title} href={item.href} className="group min-w-0 rounded-xl outline-none transition focus-visible:ring-2 focus-visible:ring-ring lg:col-span-4">
+            <a key={item.title} href={item.href} className="group min-w-0 rounded-xl outline-none transition focus-visible:ring-2 focus-visible:ring-ring lg:col-span-8">
               <Card className="h-full rounded-xl border-border bg-card p-5 shadow-none transition group-hover:border-input group-hover:bg-accent/40">
                 <item.icon className="size-5 text-muted-foreground" />
                 <div className="mt-5 flex items-center justify-between gap-3">
