@@ -20,7 +20,6 @@ import {
   Webhook,
   Wrench,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -220,7 +219,7 @@ export default function DocsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-transparent lg:grid lg:grid-cols-[272px_minmax(0,1fr)_216px]">
+    <div className="min-h-screen bg-transparent lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar px-4 py-4 lg:block">
         <div className="flex h-full flex-col gap-5">
           <Brand />
@@ -254,16 +253,6 @@ export default function DocsPage() {
           </div>
         </div>
       </main>
-
-      <aside className="sticky top-0 hidden h-screen overflow-y-auto px-4 py-7 xl:block">
-        <div className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">On this page</div>
-        <nav className="grid gap-0.5 border-l border-border pl-3">
-          {docsSections.map((section) => (
-            <a key={section.id} href={`#/docs/${section.id}`} className={cn("rounded-md px-2 py-1.5 text-xs leading-snug text-muted-foreground transition hover:bg-accent hover:text-foreground", active === section.id && "bg-accent text-foreground")}>{section.title}</a>
-          ))}
-        </nav>
-        <Badge variant="outline" className="mt-6 border-border bg-card text-muted-foreground">mini-app centered</Badge>
-      </aside>
     </div>
   );
 }
